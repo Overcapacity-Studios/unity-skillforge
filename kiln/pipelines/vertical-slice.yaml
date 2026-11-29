@@ -1,0 +1,87 @@
+# Kiln pipeline: from a rough idea to a prototype a human has played.
+#
+# Kiln (the studio's desktop agent) reads this file. Each step runs in a fresh
+# session that loads this whole repo as a plugin, starts with the named skill,
+# and knows the project only through the state files below. The order follows
+# the pack's own workflow (README, "The workflow, end to end"):
+#   Discovery -> Game design -> Prototype plan -> Prototype -> Playtest
+#
+# The Unity steps need the project open in a running Editor that the Unity CLI
+# can reach (`unity status`).
+#
+# A gate pauses the run for the user's answer. The next session is given that
+# answer and told to record it with design-decision-log.
+
+id: vertical-slice
+name: Unity vertical slice
+engine: unity
+tools: [unity]
+
+state:
+  # Inlined into every session: the two files every skill reads first.
+  entry: [design/STATE.md, design/INDEX.md]
+  # Listed for the session to read when INDEX.md points at them.
+  paths:
+    - design/concept.md
+    - design/pitch.md
+    - design/decisions.md
+    - design/tech-decisions.md
+    - design/art-bible.md
+  # Every step must leave STATE.md with these headings (design-update-state).
+  handoffHeadings: [Status, In progress, Next, Blocked / broken]
+
+steps:
+  - id: concept
+    name: Idea discovery
+    skill: design-idea-discovery
+    gate:
+      question: Is this the game you want to make?
+      options: [Yes, Revise]
+    done: { file: design/concept.md }
+
+  - id: design
+    name: Design docs
+    skill: design-write-gdd
+    gate:
+      question: Do the pitch, the pillars and the dimension match your idea?
+      options: [Yes, Revise]
+    done: { file: design/pitch.md }
+
+  - id: prototype-plan
+    name: Prototype plan
+    skill: design-prototype-plan
+    gate:
+      question: Build this prototype?
+      options: [Yes, Revise]
+    done: { file: design/INDEX.md }
+
+  - id: scene
+    name: Bootstrap scene
+    skill: core-scene-setup
+    done: { command: unity recompile --strict }
+
+  - id: input
+    name: Player input
+    skill: core-input-setup
+    done: { command: unity recompile --strict }
+
+  - id: prototype
+    name: Build the prototype
+    skill: unity-game-router
+    inputs:
+      build: the prototype planned in design/INDEX.md, on PH_ placeholders
+    done: { command: unity recompile --strict }
+
+  - id: playmode
+    name: Play Mode check
+    skill: qa-playmode-check
+    gate:
+      question: Play the prototype yourself. Did it meet the success criteria in its plan?
+      options: [Yes, No, Not sure]
+    done: { command: unity test }
+    playable: true
+
+  - id: conclude
+    name: Record the prototype result
+    skill: design-decision-log
+    done: { file: design/decisions.md }
