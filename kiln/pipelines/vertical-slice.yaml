@@ -11,6 +11,9 @@
 #
 # A gate pauses the run for the user's answer. The next session is given that
 # answer and told to record it with design-decision-log.
+# An option marked `then: redo` asks the user what to change and runs its step
+# again with that note. Any other answer moves the run on. This needs a Kiln
+# newer than 0.1.0, which rejects the file.
 
 id: vertical-slice
 name: Unity vertical slice
@@ -36,7 +39,7 @@ steps:
     skill: design-idea-discovery
     gate:
       question: Is this the game you want to make?
-      options: [Yes, Revise]
+      options: [Yes, { label: Revise, then: redo }]
     done: { file: design/concept.md }
 
   - id: design
@@ -44,7 +47,7 @@ steps:
     skill: design-write-gdd
     gate:
       question: Do the pitch, the pillars and the dimension match your idea?
-      options: [Yes, Revise]
+      options: [Yes, { label: Revise, then: redo }]
     done: { file: design/pitch.md }
 
   - id: prototype-plan
@@ -52,7 +55,7 @@ steps:
     skill: design-prototype-plan
     gate:
       question: Build this prototype?
-      options: [Yes, Revise]
+      options: [Yes, { label: Revise, then: redo }]
     done: { file: design/INDEX.md }
 
   - id: scene
