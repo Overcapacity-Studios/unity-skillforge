@@ -1,6 +1,6 @@
-# Kiln pipeline: from a rough idea to a prototype a human has played.
+# Anticrunch pipeline: from a rough idea to a prototype a human has played.
 #
-# Kiln (the studio's desktop agent) reads this file. Each step runs in a fresh
+# Anticrunch (the studio's desktop agent) reads this file. Each step runs in a fresh
 # session that loads this whole repo as a plugin, starts with the named skill,
 # and knows the project only through the state files below. The order follows
 # the pack's own workflow (README, "The workflow, end to end"):
