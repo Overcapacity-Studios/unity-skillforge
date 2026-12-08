@@ -33,6 +33,7 @@ state:
 steps:
   - id: concept
     name: Idea discovery
+    crew: director
     skill: design-idea-discovery
     gate:
       question: Is this the game you want to make?
@@ -41,6 +42,7 @@ steps:
 
   - id: design
     name: Design docs
+    crew: director
     skill: design-write-gdd
     gate:
       question: Do the pitch, the pillars and the dimension match your idea?
@@ -49,6 +51,7 @@ steps:
 
   - id: prototype-plan
     name: Prototype plan
+    crew: director
     skill: design-prototype-plan
     gate:
       question: Build this prototype?
@@ -57,16 +60,19 @@ steps:
 
   - id: scene
     name: Bootstrap scene
+    crew: builder
     skill: core-scene-setup
     done: { command: unity recompile --strict }
 
   - id: input
     name: Player input
+    crew: builder
     skill: core-input-setup
     done: { command: unity recompile --strict }
 
   - id: prototype
     name: Build the prototype
+    crew: builder
     skill: unity-game-router
     inputs:
       build: the prototype planned in design/INDEX.md, on PH_ placeholders
@@ -74,6 +80,7 @@ steps:
 
   - id: playmode
     name: Play Mode check
+    crew: reviewer
     skill: qa-playmode-check
     gate:
       question: Play the prototype yourself. Did it meet the success criteria in its plan?
@@ -83,5 +90,6 @@ steps:
 
   - id: conclude
     name: Record the prototype result
+    crew: director
     skill: design-decision-log
     done: { file: design/decisions.md }
