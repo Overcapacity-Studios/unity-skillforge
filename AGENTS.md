@@ -80,6 +80,12 @@ Load a skill by name. Each lives at `skills/<name>/SKILL.md` in the pack.
 | Record a design decision, or check a proposal against one | `design-decision-log` |
 | Too much scope, cut it down | `design-scope-cut` |
 | Record what changed, update project status | `design-update-state` |
+| An Anticrunch run: the interview that settles what the brief left open | `game-interview` |
+| An Anticrunch run: the smallest complete game, or a feature request to triage | `scope-control` |
+| An Anticrunch run: plan the build as work items, or plan a change | `work-plan` |
+| An Anticrunch run: build one work item in small verified increments | `build-loop` |
+| An Anticrunch run: review one built work item, as one who did not build it | `work-review` |
+| Export the game as a Windows program and a zip to send | `game-export` |
 
 ## Conventions — read before writing code
 

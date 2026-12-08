@@ -11,10 +11,9 @@ Paths written as `PACK/` mean wherever this pack's shared files live: `.unity-sk
 game repo (`install.sh`), the sibling `unity-skillforge-pack` folder (`npx skills add`), the
 plugin's root directory (plugin install), or `skills/unity-skillforge-pack/` in this repo.
 
-This skill is the **Tier 0 entry point when this pack is installed as a plugin**, because Claude Code
-does not load a plugin's `AGENTS.md` or `CLAUDE.md`. If the pack was installed into a game repo with
-`install.sh`, `AGENTS.md` carries the same rules and table and is loaded automatically — in that
-case use this skill only when the right path is genuinely unclear.
+This skill is the **Tier 0 entry point when this pack is installed as a plugin**: Claude Code does
+not load a plugin's `AGENTS.md` or `CLAUDE.md`. Installed into a game repo with `install.sh`,
+`AGENTS.md` carries the same rules and table; then use this skill only when the path is unclear.
 
 ## When to use
 
@@ -22,8 +21,7 @@ case use this skill only when the right path is genuinely unclear.
 - Starting a new game, or you do not know the project's stage or dimension.
 - You are unsure which of the pack's skills applies.
 
-Skip it when the request already maps to one obvious skill — load that skill directly rather than
-paying for a routing step.
+Skip it when the request already maps to one obvious skill: load that skill directly.
 
 ## Hard rules (these apply to every task)
 
@@ -49,8 +47,7 @@ paying for a routing step.
 - `design/STATE.md` — its **Stage** field, which decides how much design work comes first, and its
   **Dimension** field, which decides camera, renderer, physics and art cost.
 
-Creative discussion needs neither. An idea can be developed with no Unity project, no Unity CLI and
-no `design/` folder — do not block it on any of those.
+Creative discussion needs neither: an idea is developed with no project, no CLI and no `design/` folder.
 
 ## Steps
 
@@ -61,8 +58,7 @@ no `design/` folder — do not block it on any of those.
    | --- | --- |
    | A rough idea, a vibe, a reference game, "help me develop this" | `design-idea-discovery` |
    | An agreed concept, or existing code to document | `design-write-gdd` |
-   Discovery is for a vague idea, not for every new session: if the user knows what the game is,
-   writing the docs is faster.
+   Discovery is for a vague idea, not for every new session: if the user knows the game, write the docs.
 3. **If `design/` exists, respect what is there.** Read the **Stage** field and resume from it. Do
    not re-run discovery, rewrite the pitch or re-propose settled decisions on an existing project:
    | Stage | Normal next move |
@@ -87,10 +83,8 @@ no `design/` folder — do not block it on any of those.
    a bug, a tuning value, a rename, an already-specified mechanic. **Trivial work gets no review.**
 7. Classify the request and route with the table below. **Name the skills you are loading and why,
    in one line**, then load only those.
-8. Prefer the narrowest set. Two skills is normal; six means the request should be split into
-   separate tasks.
-9. If the topic belongs to Unity's official plugin, say so and route to the `/unity:*` skill rather
-   than loading ours — check `PACK/references/official-unity-skills.md`.
+8. Prefer the narrowest set: two skills is normal; six means the request should be split.
+9. A topic of Unity's official plugin goes to its `/unity:*` skill (`PACK/references/official-unity-skills.md`).
 10. End every task by handing off to `design-update-state`.
 
 ## Routing table — for X → load Y
@@ -104,6 +98,12 @@ no `design/` folder — do not block it on any of those.
 | About to build a mechanic that has no spec | `design-mechanic-spec` |
 | Too much scope, stalled progress, a deadline moved | `design-scope-cut` |
 | Finishing any task | `design-update-state` |
+| An Anticrunch run: the interview that settles what the brief left open | `game-interview` |
+| An Anticrunch run: the smallest complete game, or a feature request to triage | `scope-control` |
+| An Anticrunch run: plan the build as work items, or plan a change | `work-plan` |
+| An Anticrunch run: build one work item in small verified increments | `build-loop` |
+| An Anticrunch run: review one built work item, as one who did not build it | `work-review` |
+| Export the game as a Windows program and a zip to send | `game-export` |
 | Write or refactor a MonoBehaviour, asmdef layout | `core-unity-script` |
 | Tunable data, config, item or level definitions | `core-scriptable-object-data` |
 | Decoupling systems, messaging between scenes | `core-event-channels` |

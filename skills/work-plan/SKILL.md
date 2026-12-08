@@ -1,0 +1,145 @@
+---
+name: work-plan
+description: Plan a whole Unity game as work items, each one session can build and one reviewer can judge, core loop first on PH_ placeholders, in .anticrunch/work/items.json. Use when an Anticrunch pipeline's plan step starts or runs again for a change, or to break a game into buildable tasks.
+metadata:
+  version: 0.1.0
+---
+
+# Work plan
+
+Paths written as `PACK/` mean wherever this pack's shared files live: `.unity-skillforge/` in a
+game repo (`install.sh`), the sibling `unity-skillforge-pack` folder (`npx skills add`), the
+plugin's root directory (plugin install), or `skills/unity-skillforge-pack/` in this repo.
+
+Nobody builds a game in one sitting, and an agent does not either. A session told "build the
+game" builds the part it thought of first, runs out of room, and leaves the rest unsaid. This
+skill is the one session that sees the whole game and builds none of it: it cuts the agreed
+MVP into **work items**, each one a thing a fresh session can build in one go and a second
+fresh session can judge by looking.
+
+The plan is a file, `.anticrunch/work/items.json`. Anticrunch reads it and, for each item,
+opens a builder session that knows only the state files and the item's own words, runs the
+item's check, takes pictures, and hands the item to a reviewer that did not build it. So
+everything a builder and a reviewer need is in the item. They cannot ask you, and they do not
+see the other items. This skill writes no game code, no scene and no asset. (The
+`game-director` agent judges one feature against the game; this skill plans all of them.)
+
+**Nothing of this skill has run in a licensed Unity Editor yet** (hard rule 10). Its checks
+compile against Unity 6.3, its Test Framework and the Input System; how they behave in a real
+run is what the first run will tell.
+
+## When to use
+
+- An Anticrunch pipeline's plan step starts: `design/GAME.md` has an agreed MVP scope and the
+  build is next.
+- The plan step runs again because the user asked for a change, at the build gate or in the
+  composer. Your brief then has a section **"The change asked for"**: follow
+  [Planning a change](references/change.md) instead of the steps below.
+- The user asks to break the game into buildable tasks, or what should be built first.
+
+## Inputs needed
+
+- `design/STATE.md` and `design/INDEX.md`, first (hard rule 3).
+- `design/GAME.md`: "The game as agreed" and "Current MVP scope". "In" and "Cut, and why" are
+  the contract. With no agreed scope, stop and say so: do not invent one.
+- The Index table of `design/decisions.md`; open an entry only when its title touches the plan.
+- `design/art-bible.md`, if it is there and locked. Without it the plan is on `PH_`
+  placeholders, which is what this pipeline builds.
+- The kinds your brief lists (`kinds:` under "Inputs"). An item of any other kind fails the
+  whole file. With no `art` or `audio` kind, plan no art and no sound, and say so.
+- `.anticrunch/work/items.json`, if it is there: then this is a change, not the first plan.
+
+The first plan asks the user nothing, also when your brief says you can ask: the interview and
+the scope gate have settled the game.
+
+## Steps
+
+1. **Record the scope answer.** If the answer to "Is this the game to build?" is in your
+   context and not yet recorded, record it first with `design-decision-log`: the scope entry
+   becomes `APPROVED`, by the user.
+2. **Check the project.** With no `ProjectSettings/ProjectVersion.txt`, stop and say so: the
+   project is made by Anticrunch's New game, with the Editor version of
+   `PACK/references/unity-versions.md`. `Packages/manifest.json` must hold the Test Framework
+   (`com.unity.test-framework`, in every Unity 6 template) and the Input System
+   (`com.unity.inputsystem`); add a missing one at the version that file pins.
+3. **Copy Anticrunch's checks into the game.** They sit beside this file in
+   `unity/Anticrunch/`: a play check and a capture (Play Mode tests), an export check and an
+   items check (Edit Mode tests), with their two assembly definitions. Copy the folder into the
+   game as `Assets/Anticrunch/` with your file tools, file by file, the same names in the same
+   two subfolders (`Checks/`, `Editor/`), word for word: read each file beside this skill and
+   write it into the game. A shell `cp` would stop the run on an approval card. Copy it whole
+   again when it is there already; never edit it in the game. Unity writes the `.meta` files.
+   What each check does: [Anticrunch's checks](references/checks.md).
+4. **Cut the game into items**, by [Cutting the game into items](references/items.md): one
+   item is one system, one screen, one level, one enemy, three to six acceptance lines a
+   person checks from three pictures and a twenty-second run; 15 to 40 items, 80 at most.
+   Milestone `core-loop` first (the project setup with the first scene and every input action
+   by name, then the player, the main verb, one opponent, win and lose, an integration item),
+   then `levels`, then `finish`. Every item leaves the game running.
+5. **Write the file and check it.** Write `.anticrunch/work/items.json` as
+   `{ "items": [ ... ] }`, in build order, then run the items check with the kinds from your
+   brief:
+
+   ```bash
+   unity test --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Temp/anticrunch-items.xml -- -anticrunchKinds code,level
+   ```
+
+   Exit 0: the file can be built. Exit 8: every problem at once, in the failure message and in
+   `Temp/anticrunch-items.xml`; fix and run again. Exit 6 (no licence, the project open in an
+   Editor): read the file against the table in the items reference yourself, and say in your
+   reply that the check did not run. Never close the user's Editor.
+6. **Read the list once more as its reviewer would**: every line under "In" has an item,
+   nothing under "Cut" is planned, the game can be played after the last `core-loop` item,
+   each milestone ends in an integration item, and a builder who reads one item knows which
+   files to touch.
+7. **Hand over.** With `design-update-state`: under Status, the items per milestone; under
+   Next, that the build step builds them in order. Add a row for
+   `.anticrunch/work/items.json` to `design/INDEX.md`. End your reply with the milestones and
+   their item titles, so the user can read the plan in the chat.
+
+## Unity CLI commands used
+
+```bash
+unity test --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Temp/anticrunch-items.xml -- -anticrunchKinds code,level
+unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml   # every item's check; Anticrunch runs it
+unity test --mode PlayMode --filter Anticrunch.Checks.Capture --output Temp/anticrunch-capture.xml -- -anticrunchItem ITEM-ID   # Anticrunch runs it
+```
+
+`unity test` starts its own Editor in batch mode: it needs a Unity licence on the machine, and
+refuses a project open in an Editor (exit 6). Exit codes: `0` passed, `8` failed, `6` no
+verdict, `14` timeout.
+
+## Files to read (exact paths)
+
+| What | Path |
+| --- | --- |
+| The size, order and fields of an item; art and sound items | [references/items.md](references/items.md) |
+| Planning a change after the build | [references/change.md](references/change.md) |
+| What each of Anticrunch's checks does, and how it is run | [references/checks.md](references/checks.md) |
+| The checks themselves, to copy | `unity/Anticrunch/` beside this file |
+| Editor and package versions | `PACK/references/unity-versions.md` |
+| Where scenes, scripts and input actions live | `PACK/rules/folder-conventions.md` |
+
+## Done checklist
+
+- [ ] The scope answer is recorded, when it was in the context.
+- [ ] `Assets/Anticrunch/` in the game is a word-for-word copy of `unity/Anticrunch/`.
+- [ ] `.anticrunch/work/items.json` holds the whole MVP in build order, `core-loop` first on
+      `PH_` placeholders, and nothing that `GAME.md` cut.
+- [ ] The first item puts the first scene at index 0 of the scene list and names every input
+      action; later items use those names.
+- [ ] The items check passed, or the reply says it could not run and why.
+- [ ] `design/STATE.md` and `design/INDEX.md` are updated; the reply lists the milestones and
+      item titles.
+
+## Common mistakes
+
+- Building. A planner that fixes one thing "while it is here" has made a change no reviewer saw.
+- Planning what `GAME.md` cut, however small.
+- Acceptance lines about taste ("the jump feels good"). Whether the game is fun is the user's
+  to say, at the gate.
+- Art or sound in the core loop, or in a pipeline whose kinds have none.
+- An item that leaves the game broken "until the next item".
+- A title screen that starts the game on a key other than Enter or Space: the play check
+  presses those two to get past it.
+- Editing `Assets/Anticrunch/` in the game, or closing the user's Editor to make a check run.
