@@ -60,7 +60,7 @@ Every increment ends with something actually executed. In a Unity project, from 
 - **It plays.** The play check, which is also every item's done-check in an Anticrunch build. It plays the first scene of the build's scene list for twenty seconds of game time with scripted input, and fails on a compile error, a scene that does not load, an exception or a `Debug.LogError`. Add `-- -anticrunchScene <scene path>` to play one level: a level the first scene never reaches is not covered otherwise.
 - **The tests pass**, when the increment is logic that has them or should: the `qa-run-tests` skill.
 
-Read the exit code of `unity test`, then the report in `Temp/`: `0` all passed, `8` tests failed, `6` no verdict (a compile error, no Unity licence, an Editor crash), `14` timeout. A `6` is not a pass and not a test failure: read the output for which of the three it is.
+Read the exit code of `unity test`, then the report in `Logs/`: `0` all passed, `8` tests failed, `6` no verdict (a compile error, no Unity licence, an Editor crash), `14` timeout. A `6` is not a pass and not a test failure: read the output for which of the three it is.
 
 `unity test` starts its own Editor in batch mode, so it refuses (exit `6`, "already open in a running Editor") while the project is open in the user's Editor. **Never close the user's Editor.** While it is open, use `unity recompile --strict` for compile errors, and say that the play check could not run. An item is not done until the play check has passed: if it cannot run, say so and stop, rather than report the item as working.
 
@@ -84,8 +84,8 @@ At each passing increment, state what now works and what is next in one line. Th
 ```bash
 unity status                 # is the project open in a running Editor?
 unity recompile --strict     # compile only, fast; needs the user's Editor open with the Pipeline package
-unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml
-unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml -- -anticrunchScene Assets/_Project/Scenes/Level2.unity
+unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml
+unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml -- -anticrunchScene Assets/_Project/Scenes/Level2.unity
 ```
 
 `unity test` exit codes: `0` all passed, `8` tests failed, `6` no verdict, `14` timeout. It refuses while the project is open in an Editor. A Unity licence must be active on the machine. Running the test suite is the `qa-run-tests` skill.
@@ -95,7 +95,7 @@ unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/an
 | Need | Path |
 | --- | --- |
 | Project status and known failures | `design/STATE.md` |
-| The play check's report | `Temp/anticrunch-playcheck.xml` |
+| The play check's report | `Logs/anticrunch-playcheck.xml` |
 | The build's scene list, which the play check starts from | `ProjectSettings/EditorBuildSettings.asset` |
 | The play check itself, installed by the plan step | `Assets/Anticrunch/` |
 | Running the test suite | the `qa-run-tests` skill |

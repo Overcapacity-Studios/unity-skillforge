@@ -22,8 +22,9 @@
 # licence on the machine, and it refuses a project that is open in an Editor.
 # Run game opens the project in the Editor: close it before a change is built.
 #
-# NOT YET RUN IN A LICENSED UNITY EDITOR. The checks compile against Unity
-# 6.3, its Test Framework and the Input System; nothing else is proven.
+# THE PIPELINE HAS NOT RUN END TO END YET. Its checks have, by hand, in Unity
+# 6.3 (URP 3D, URP 2D and the Built-in pipeline): the play check, the
+# capture, the items check, `unity build` for Windows and the export check.
 #
 # It needs an Anticrunch that knows `asks:` (a step whose session may ask the
 # user questions through the `ask_user` tool), `work:` (a step that is a list
@@ -110,13 +111,13 @@ steps:
         # `<item>` is the item's id.
         code:
           skill: build-loop
-          done: { command: unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml }
-          capture: { command: unity test --mode PlayMode --filter Anticrunch.Checks.Capture --output Temp/anticrunch-capture.xml -- -anticrunchItem <item> }
+          done: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml }
+          capture: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-capture.xml -- -anticrunchItem <item> }
           shows: ['.anticrunch/work/<item>/shots/*.png']
         level:
           skill: build-loop
-          done: { command: unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml }
-          capture: { command: unity test --mode PlayMode --filter Anticrunch.Checks.Capture --output Temp/anticrunch-capture.xml -- -anticrunchItem <item> }
+          done: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml }
+          capture: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-capture.xml -- -anticrunchItem <item> }
           shows: ['.anticrunch/work/<item>/shots/*.png']
     gate:
       question: Play the game. Is this the MVP?
@@ -135,4 +136,4 @@ steps:
       output: build/windows/<Name>.exe with what Unity puts beside it, and build/<Name>-windows.zip
       keep: build/ out of git (.gitignore)
       reply: end with where the zip is, its size, that nobody has seen the exported program draw, and the warning Windows shows for an unsigned program
-    done: { command: unity test --mode EditMode --filter Anticrunch.Checks.ExportCheck --output Temp/anticrunch-export.xml }
+    done: { command: unity test . --mode EditMode --filter Anticrunch.Checks.ExportCheck --output Logs/anticrunch-export.xml -- -anticrunchExport }

@@ -24,9 +24,9 @@ everything a builder and a reviewer need is in the item. They cannot ask you, an
 see the other items. This skill writes no game code, no scene and no asset. (The
 `game-director` agent judges one feature against the game; this skill plans all of them.)
 
-**Nothing of this skill has run in a licensed Unity Editor yet** (hard rule 10). Its checks
-compile against Unity 6.3, its Test Framework and the Input System; how they behave in a real
-run is what the first run will tell.
+**This skill has not run in an Anticrunch run yet** (hard rule 10). Its checks have, by hand, in
+Unity 6.3 (URP 3D, URP 2D and the Built-in pipeline); how a session follows the steps below is
+what the first run will tell.
 
 ## When to use
 
@@ -81,11 +81,11 @@ the scope gate have settled the game.
    brief:
 
    ```bash
-   unity test --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Temp/anticrunch-items.xml -- -anticrunchKinds code,level
+   unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level
    ```
 
    Exit 0: the file can be built. Exit 8: every problem at once, in the failure message and in
-   `Temp/anticrunch-items.xml`; fix and run again. Exit 6 (no licence, the project open in an
+   `Logs/anticrunch-items.xml`; fix and run again. Exit 6 (no licence, the project open in an
    Editor): read the file against the table in the items reference yourself, and say in your
    reply that the check did not run. Never close the user's Editor.
 6. **Read the list once more as its reviewer would**: every line under "In" has an item,
@@ -100,9 +100,9 @@ the scope gate have settled the game.
 ## Unity CLI commands used
 
 ```bash
-unity test --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Temp/anticrunch-items.xml -- -anticrunchKinds code,level
-unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml   # every item's check; Anticrunch runs it
-unity test --mode PlayMode --filter Anticrunch.Checks.Capture --output Temp/anticrunch-capture.xml -- -anticrunchItem ITEM-ID   # Anticrunch runs it
+unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level
+unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml   # every item's check; Anticrunch runs it
+unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-capture.xml -- -anticrunchItem ITEM-ID   # Anticrunch runs it
 ```
 
 `unity test` starts its own Editor in batch mode: it needs a Unity licence on the machine, and

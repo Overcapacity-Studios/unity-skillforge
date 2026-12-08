@@ -1,8 +1,8 @@
 // Anticrunch's play check: the done-check of every code and level item.
 // Copied into the game as Assets/Anticrunch/ by the work-plan skill.
 //
-//   unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml
-//   unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml -- -anticrunchScene Assets/_Project/Scenes/Level2.unity
+//   unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml
+//   unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml -- -anticrunchScene Assets/_Project/Scenes/Level2.unity
 //
 // It plays the first scene of the build's scene list (or the one named) for
 // twenty seconds of game time with scripted input, a frame every sixtieth of a

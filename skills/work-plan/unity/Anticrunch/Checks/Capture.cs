@@ -2,7 +2,7 @@
 // Copied into the game as Assets/Anticrunch/ by the work-plan skill;
 // Anticrunch runs it after an item's play check has passed.
 //
-//   unity test --mode PlayMode --filter Anticrunch.Checks.Capture --output Temp/anticrunch-capture.xml -- -anticrunchItem <item id>
+//   unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-capture.xml -- -anticrunchItem <item id>
 //
 // It plays the first scene of the build's scene list with scripted input and
 // saves three pictures of it at 1280x720, spread over six seconds, into
@@ -79,6 +79,11 @@ namespace Anticrunch.Checks
             var frames = 0;
             Time.captureDeltaTime = 1f / Fps;
             var press = wanted.press != null && wanted.press.Length > 0 ? wanted.press : null;
+            // A batch Editor has no screen, so nothing draws the cameras between
+            // pictures; a camera's first drawing is not the game's look (a
+            // material showed grey in it). They are drawn every frame, as on a
+            // player's screen, into a picture nobody keeps.
+            var unseen = RenderTexture.GetTemporary(Width, Height, 24, RenderTextureFormat.ARGB32);
             using (var input = new ScriptedInput(press))
             {
                 try
@@ -95,12 +100,17 @@ namespace Anticrunch.Checks
                             yield return Take(picture);
                             if (File.Exists(picture)) saved++;
                         }
+                        else
+                        {
+                            DrawCameras(unseen, false);
+                        }
                         frames++;
                         yield return null;
                     }
                 }
                 finally
                 {
+                    RenderTexture.ReleaseTemporary(unseen);
                     Time.captureDeltaTime = 0f;
                 }
             }
@@ -143,9 +153,10 @@ namespace Anticrunch.Checks
                     yield return null;
                     yield return null;
                 }
-                DrawCameras(target);
+                DrawCameras(target, true);
                 var picture = Read(target);
                 if (cleared.Count > 0) Over(picture, Read(panels));
+                Opaque(picture);
                 if (Flat(picture)) Debug.Log($"ANTICRUNCH capture: {Path.GetFileName(path)} was one flat colour, not saved");
                 else File.WriteAllBytes(path, picture.EncodeToPNG());
                 UnityEngine.Object.Destroy(picture);
@@ -160,14 +171,15 @@ namespace Anticrunch.Checks
 
         /// <summary>
         /// Every camera that draws to the screen, lowest depth first, into the
-        /// target. Overlay canvases are drawn by the top camera for the moment.
+        /// target. With <paramref name="withOverlays"/>, overlay canvases are
+        /// drawn by the top camera for the moment.
         /// </summary>
-        private static void DrawCameras(RenderTexture target)
+        private static void DrawCameras(RenderTexture target, bool withOverlays)
         {
             var cameras = Camera.allCameras.Where(c => c.targetTexture == null).OrderBy(c => c.depth).ToList();
             if (cameras.Count == 0) Assert.Fail("No camera is drawing: the scene has no enabled camera.");
             var top = cameras[cameras.Count - 1];
-            var overlays = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
+            var overlays = !withOverlays ? new List<Canvas>() : UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
                 .Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay).ToList();
             foreach (var canvas in overlays)
             {
@@ -241,6 +253,19 @@ namespace Anticrunch.Checks
             below.SetPixels32(under);
             below.Apply();
             UnityEngine.Object.Destroy(above);
+        }
+
+        /// <summary>
+        /// A screen has no see-through parts. A camera may clear to a colour
+        /// with no alpha (the 2D template's does), which a picture viewer shows
+        /// as white or a checkerboard instead of the colour the player sees.
+        /// </summary>
+        private static void Opaque(Texture2D picture)
+        {
+            var pixels = picture.GetPixels32();
+            for (var i = 0; i < pixels.Length; i++) pixels[i].a = 255;
+            picture.SetPixels32(pixels);
+            picture.Apply();
         }
 
         private static bool Flat(Texture2D picture)
