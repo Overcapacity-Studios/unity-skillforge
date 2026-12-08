@@ -83,7 +83,7 @@ unity test --affected --format json       # only tests affected by current chang
 unity watch test                          # re-runs `unity test --affected` on file change
 ```
 
-`unity test` writes an NUnit report. Exit codes: `0` success, `1` error, `2` usage, `130` cancelled.
+`unity test` writes an NUnit report. Exit codes (Unity CLI 1.3): `0` every test passed, `8` the run ended and tests failed, `6` no verdict (a compile error, no licence, an Editor crash, or the project already open in an Editor), `14` timeout, `2` usage, `130` cancelled.
 See `PACK/references/unity-cli.md`.
 
 ## Files to read (exact paths)

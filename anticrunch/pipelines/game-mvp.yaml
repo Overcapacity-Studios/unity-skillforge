@@ -1,0 +1,138 @@
+# Anticrunch pipeline: from a described game to a playable MVP, in Unity.
+#
+# Anticrunch (the studio's desktop agent) reads this file. Each step runs in a
+# fresh session that loads this whole repo as a plugin, starts with the named
+# skill, and knows the project only through the state files below.
+#
+# The shape of the Godot game-mvp (godot-agent-skills), for Unity: the
+# interview, which asks the user what the description left open; the scope
+# gate, which proposes the smallest complete game; the plan, which cuts the
+# game into work items; the build, which builds them one at a time, each
+# judged by a reviewer that did not build it; and the export, which leaves the
+# game as a Windows program in a zip, to send to a friend.
+#
+# This first Unity version builds the game on PH_ placeholders and stops
+# there: it has no look step, no art or sound items and no playtest yet. They
+# come once a run in a licensed Editor has shown that the core works
+# (Anticrunch's docs/plans/anticrunch-two-audiences.md, phase 10).
+#
+# Every check is a test of Anticrunch's own, which the plan step copies into
+# the game as Assets/Anticrunch/ (skill work-plan), run with the Unity CLI's
+# `unity test`: it starts its own Editor in batch mode, so it needs a Unity
+# licence on the machine, and it refuses a project that is open in an Editor.
+# Run game opens the project in the Editor: close it before a change is built.
+#
+# NOT YET RUN IN A LICENSED UNITY EDITOR. The checks compile against Unity
+# 6.3, its Test Framework and the Input System; nothing else is proven.
+#
+# It needs an Anticrunch that knows `asks:` (a step whose session may ask the
+# user questions through the `ask_user` tool), `work:` (a step that is a list
+# of items planned during the run), and `review:` with a kind's `capture:` and
+# `shows:` (every item reviewed, with pictures). An older Anticrunch refuses
+# the file.
+
+id: game-mvp
+name: Unity game MVP
+engine: unity
+tools: [unity]
+
+state:
+  # Inlined into every session: the two files every skill of this pack reads first.
+  entry: [design/STATE.md, design/INDEX.md]
+  # Listed for the session to read when INDEX.md points at them.
+  paths:
+    - design/GAME.md
+    - design/decisions.md
+    - design/tech-decisions.md
+  # Every step must leave STATE.md with these headings (design-update-state).
+  handoffHeadings: [Status, In progress, Next, Blocked / broken]
+
+steps:
+  - id: interview
+    name: Interview
+    skill: game-interview
+    # The session asks through ask_user, one question at a time, and only what
+    # the brief left open. The answers must end up in the file below: the next
+    # step's fresh session knows nothing else of them.
+    asks: true
+    inputs:
+      output: write the game as agreed to design/GAME.md, and record it with design-decision-log
+    done: { file: design/GAME.md }
+
+  - id: scope
+    name: MVP scope
+    skill: scope-control
+    inputs:
+      game: design/GAME.md
+      propose: the smallest complete game (the "complete MVP" rule of scope-control), not a prototype and not a part of a game
+      output: write "In" and "Cut, and why" under "Current MVP scope" in design/GAME.md, and record it with design-decision-log
+      reply: end with the two lists in your reply, so that the user can answer the gate from the chat
+    gate:
+      question: Is this the game to build?
+      options: [Yes, { label: Revise, then: redo }]
+    done: { file: design/GAME.md }
+
+  - id: plan
+    name: Plan the build
+    skill: work-plan
+    # One session sees the whole game and builds none of it. It copies
+    # Anticrunch's checks into the game's Assets/Anticrunch/ first: the items
+    # below are checked and photographed with them.
+    #
+    # It runs again for every change the user asks for after the build, with
+    # the user's words ("Planning a change" in the skill). Then, and only then,
+    # it may ask: when a request can be read two ways, or contradicts a
+    # decision. The first plan asks nothing.
+    asks: true
+    inputs:
+      scope: record the user's answer to "Is this the game to build?" with design-decision-log first
+      game: design/GAME.md, the agreed scope under "Current MVP scope"
+      kinds: code (rules, systems, the player, enemies, screens, HUD), level (a level or a scene of play, laid out and playable)
+      art: plan the whole game on PH_ placeholders, one colour per role; this pipeline has no art or sound items yet
+      output: write the items to .anticrunch/work/items.json and check them with the items check, kinds code,level
+    done: { file: .anticrunch/work/items.json }
+
+  - id: build
+    name: Build the game
+    work:
+      items: .anticrunch/work/items.json
+      # A "Change something" answer at the gate, and a message sent with Change
+      # in the composer, run the plan step again with the user's words: it adds
+      # items for the change, and only those are built.
+      planner: plan
+      # Every item is judged by a fresh session that did not build it. Sent
+      # back twice at most; after that the item is set aside and the run goes on.
+      review: { skill: work-review, rounds: 2 }
+      kinds:
+        # An item is done when the game plays for twenty seconds of game time
+        # with scripted input and no exception or error logged. Anticrunch then
+        # plays it again and takes three pictures of it for the reviewer.
+        # `<item>` is the item's id.
+        code:
+          skill: build-loop
+          done: { command: unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml }
+          capture: { command: unity test --mode PlayMode --filter Anticrunch.Checks.Capture --output Temp/anticrunch-capture.xml -- -anticrunchItem <item> }
+          shows: ['.anticrunch/work/<item>/shots/*.png']
+        level:
+          skill: build-loop
+          done: { command: unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml }
+          capture: { command: unity test --mode PlayMode --filter Anticrunch.Checks.Capture --output Temp/anticrunch-capture.xml -- -anticrunchItem <item> }
+          shows: ['.anticrunch/work/<item>/shots/*.png']
+    gate:
+      question: Play the game. Is this the MVP?
+      options: [Yes, { label: Change something, then: redo }]
+    playable: true
+
+  - id: export
+    name: Export for Windows
+    crew: builder
+    skill: game-export
+    # The game the user said yes to, as one Windows program and a zip of it.
+    # The check starts the exported program by itself, outside the Editor, and
+    # fails on a crash, an exception, a program older than the game, or a zip
+    # without it.
+    inputs:
+      output: build/windows/<Name>.exe with what Unity puts beside it, and build/<Name>-windows.zip
+      keep: build/ out of git (.gitignore)
+      reply: end with where the zip is, its size, that nobody has seen the exported program draw, and the warning Windows shows for an unsigned program
+    done: { command: unity test --mode EditMode --filter Anticrunch.Checks.ExportCheck --output Temp/anticrunch-export.xml }
