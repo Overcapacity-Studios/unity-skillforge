@@ -2,7 +2,7 @@
 // rules Anticrunch reads it by. Copied into the game as Assets/Anticrunch/ by
 // the work-plan skill.
 //
-//   unity test --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Temp/anticrunch-items.xml -- -anticrunchKinds code,level
+//   unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level
 //
 // It reports every problem at once. Anticrunch reads the file itself before
 // anything is built and has the last word: this is the same rules, run first.
@@ -50,7 +50,7 @@ namespace Anticrunch.Checks
             var kinds = (Args.Value("-anticrunchKinds") ?? "").Split(',').Select(k => k.Trim()).Where(k => k.Length > 0).ToList();
             if (kinds.Count == 0) Assert.Ignore("No kinds named (-anticrunchKinds code,level): nothing to check.");
             var path = Path.Combine(Directory.GetParent(Application.dataPath).FullName, ".anticrunch", "work", "items.json");
-            Assert.That(File.Exists(path), "There is no .anticrunch/work/items.json.");
+            if (!File.Exists(path)) Assert.Fail("There is no .anticrunch/work/items.json.");
             ItemsFile file;
             try
             {
@@ -91,7 +91,7 @@ namespace Anticrunch.Checks
                 if (item.milestone != null && item.milestone.Length > MaxTitle) Fail("`milestone` must be a short name");
                 if (!string.IsNullOrWhiteSpace(item.id)) seen.Add(item.id);
             }
-            Assert.That(problems, Is.Empty, string.Join("\n", problems));
+            if (problems.Count > 0) Assert.Fail(string.Join("\n", problems));
             Debug.Log($"ANTICRUNCH items ok: {items.Length} items");
         }
     }

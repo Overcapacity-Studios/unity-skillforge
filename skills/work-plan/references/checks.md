@@ -8,7 +8,7 @@ What each one does, and how it is run (from the project folder):
   first one included:
 
   ```bash
-  unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml
+  unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml
   ```
 
   It plays the **first scene of the build's scene list** (File > Build Profiles > Scene List)

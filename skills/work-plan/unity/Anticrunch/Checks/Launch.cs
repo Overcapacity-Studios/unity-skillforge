@@ -4,6 +4,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -33,12 +34,22 @@ namespace Anticrunch.Checks
         /// <summary>The scene that is played when none is named: the first of the build's scene list.</summary>
         public static string FirstScene()
         {
-            if (SceneManager.sceneCountInBuildSettings == 0)
+#if UNITY_EDITOR
+            // The project's own list: in a Play Mode test run the Test Framework
+            // adds a scene of its own (InitTestScene...), which is not the game.
+            var first = UnityEditor.EditorBuildSettings.scenes
+                .Where(s => s.enabled && !Path.GetFileName(s.path).StartsWith("InitTestScene", StringComparison.Ordinal))
+                .Select(s => s.path)
+                .FirstOrDefault();
+#else
+            var first = SceneManager.sceneCountInBuildSettings > 0 ? SceneUtility.GetScenePathByBuildIndex(0) : null;
+#endif
+            if (string.IsNullOrEmpty(first))
             {
                 Assert.Fail("No scene is in the build's scene list (File > Build Profiles > Scene List). " +
                     "The first scene of that list is where the game starts; add it there.");
             }
-            return SceneUtility.GetScenePathByBuildIndex(0);
+            return first;
         }
 
         /// <summary>Loads the scene alone and waits until it is loaded. Fails when it does not load.</summary>

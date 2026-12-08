@@ -16,7 +16,8 @@ The game the user said yes to, as one Windows program in a folder and a zip of t
 build skill (build profiles, other targets, release builds); this skill is the one Windows
 export an Anticrunch run ends with, and its check.
 
-**Nothing of this skill has run in a licensed Unity Editor yet** (hard rule 10).
+**This skill has not run in an Anticrunch run yet** (hard rule 10). Its commands have, by hand,
+in Unity 6.3: the export and the export check.
 
 ## When to use
 
@@ -67,13 +68,16 @@ export an Anticrunch run ends with, and its check.
 5. **Pack, and start it once.**
 
    ```bash
-   unity test --mode EditMode --filter Anticrunch.Checks.ExportCheck --output Temp/anticrunch-export.xml -- -anticrunchPack
+   unity test . --mode EditMode --filter Anticrunch.Checks.ExportCheck --output Logs/anticrunch-export.xml -- -anticrunchPack
    ```
 
    This packs `build/windows/` into `build/<Name>-windows.zip`, in place of an older zip, then
-   checks. Without `-- -anticrunchPack` it only checks: that is the step's done-check, and
-   Anticrunch runs it again after you. It starts the program by itself, outside the Editor,
-   with no window, for ten seconds. What its failures mean:
+   checks. It leaves out what Unity marks `_DoNotShip` (Burst's debug information): never zip
+   the folder by hand. With `-- -anticrunchExport` in place of `-- -anticrunchPack` it only
+   checks: that is the step's done-check, and Anticrunch runs it again after you. With neither,
+   it does nothing (a run of every test before the export must not fail on it). It starts the
+   program by itself, outside the Editor, with no window, for ten seconds. What its failures
+   mean:
 
    | It says | What it means | What to do |
    | --- | --- | --- |
@@ -82,7 +86,7 @@ export an Anticrunch run ends with, and its check.
    | `... changed after the program was exported` | The game changed after the export | Export and pack again |
    | `There is no ...zip`, `The zip is older` | Not packed since the export | Step 5 with `-anticrunchPack` |
    | `<Name>.exe logged: ...Exception` | The program throws where the Editor did not: often a reference set only in the Editor, or a scene not in the scene list | Find it with the play check, fix it, export again |
-   | `quit by itself with code` | The program crashed or quit at start | Read `Temp/anticrunch-export-run.log` |
+   | `quit by itself with code` | The program crashed or quit at start | Read `Logs/anticrunch-export-run.log` |
 
 6. **Hand over.** With `design-update-state`, record that the game was exported, from which
    state of the game, and how to do it again (steps 4 and 5). Reply with the program and the
@@ -94,9 +98,9 @@ export an Anticrunch run ends with, and its check.
 ```bash
 unity modules 6000.3.29f1        # the Editor version from ProjectSettings/ProjectVersion.txt
 unity build --target StandaloneWindows64 --output build/windows/<Name>.exe --allow-dirty-build
-unity test --mode EditMode --filter Anticrunch.Checks.ExportCheck --output Temp/anticrunch-export.xml -- -anticrunchPack
-unity test --mode EditMode --filter Anticrunch.Checks.ExportCheck --output Temp/anticrunch-export.xml
-unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml
+unity test . --mode EditMode --filter Anticrunch.Checks.ExportCheck --output Logs/anticrunch-export.xml -- -anticrunchPack
+unity test . --mode EditMode --filter Anticrunch.Checks.ExportCheck --output Logs/anticrunch-export.xml -- -anticrunchExport
+unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml
 ```
 
 `unity test` refuses a project open in an Editor (exit 6, "already open in a running Editor").
@@ -108,7 +112,7 @@ unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/an
 | The product name | `ProjectSettings/ProjectSettings.asset` (`productName`) |
 | The scene list | `ProjectSettings/EditorBuildSettings.asset` |
 | The check's own words, when a failure is unclear | `Assets/Anticrunch/Editor/ExportCheck.cs` |
-| The program's log from the check | `Temp/anticrunch-export-run.log` |
+| The program's log from the check | `Logs/anticrunch-export-run.log` |
 | Build targets and profiles beyond this one export | the `qa-build` skill |
 
 ## Done checklist

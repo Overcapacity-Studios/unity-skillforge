@@ -16,7 +16,8 @@ namespace Anticrunch.Checks
     /// Presses keys on a keyboard of its own, as a player would: Enter, then
     /// Space, to get past a title screen, then the keys of the game's own
     /// actions (the project-wide actions of the Input System) one after the
-    /// other, each held with the one before it every third step. The keys are
+    /// other, each held with the next one every third step, and let go for a
+    /// step when the same keys would be held twice in a row. The keys are
     /// in a fixed order, so two runs press the same things. A game with no
     /// keyboard binding gets the keys most games use. With only the old Input
     /// Manager there is nothing to press: the game is played with no input.
@@ -38,18 +39,31 @@ namespace Anticrunch.Checks
 #if ANTICRUNCH_INPUT_SYSTEM
         private readonly Keyboard _keyboard;
         private readonly InputSettings _settings;
+        private readonly InputSettings _copy;
+        private readonly InputSettings.EditorInputBehaviorInPlayMode _editorBehavior;
+        private readonly InputSettings.BackgroundBehavior _backgroundBehavior;
 
         /// <param name="only">The action names to press, in this order; null: every action of the game.</param>
         public ScriptedInput(IList<string> only = null)
         {
             // Input reaches the game in the Editor's play mode whatever has the
             // focus: a test has no Game view to focus. The project's own settings
-            // asset is left as it is; a copy is used while the check runs.
+            // asset is left as it is; a copy is used while the check runs. A
+            // project with no settings asset (a new one) has settings the Input
+            // System made for the session, which it destroys when they are
+            // replaced: those are changed in place and put back.
             _settings = InputSystem.settings;
-            var copy = UnityEngine.Object.Instantiate(_settings);
-            copy.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            copy.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            InputSystem.settings = copy;
+            _editorBehavior = _settings.editorInputBehaviorInPlayMode;
+            _backgroundBehavior = _settings.backgroundBehavior;
+            var used = _settings;
+            if (_settings.hideFlags != HideFlags.HideAndDontSave)
+            {
+                _copy = UnityEngine.Object.Instantiate(_settings);
+                used = _copy;
+            }
+            used.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            used.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            if (_copy != null) InputSystem.settings = _copy;
             _keyboard = InputSystem.AddDevice<Keyboard>("AnticrunchKeyboard");
             _keyboard.MakeCurrent();
             foreach (var press in OwnKeys(only)) _presses.Add(press);
@@ -103,7 +117,14 @@ namespace Anticrunch.Checks
             InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
             InputSystem.Update();
             InputSystem.RemoveDevice(_keyboard);
+            if (_copy == null)
+            {
+                _settings.editorInputBehaviorInPlayMode = _editorBehavior;
+                _settings.backgroundBehavior = _backgroundBehavior;
+                return;
+            }
             InputSystem.settings = _settings;
+            UnityEngine.Object.Destroy(_copy);
         }
 #else
         public ScriptedInput(IList<string> only = null)
@@ -127,15 +148,18 @@ namespace Anticrunch.Checks
             var step = (int)(played / StepSeconds);
             if (step == _step) return;
             _step = step;
-            if (step == 0) Hold(new[] { "enter" });
-            else if (step == 1 || _presses.Count == 0) Hold(new[] { "space" });
+            List<string> now;
+            if (step == 0) now = new List<string> { "enter" };
+            else if (step == 1 || _presses.Count == 0) now = new List<string> { "space" };
             else
             {
-                var now = new List<string> { _presses[(step - 2) % _presses.Count].key };
-                var before = _presses[(step - 1) % _presses.Count].key;
-                if (step % 3 == 0 && !now.Contains(before)) now.Add(before);
-                Hold(now);
+                now = new List<string> { _presses[(step - 2) % _presses.Count].key };
+                var next = _presses[(step - 1) % _presses.Count].key;
+                if (step % 3 == 0 && !now.Contains(next)) now.Add(next);
             }
+            // The same keys again would be one long hold: a game that acts on a
+            // press would see one. They are let go for this step instead.
+            Hold(string.Join(" + ", now) == Held ? new List<string>() : now);
         }
     }
 }

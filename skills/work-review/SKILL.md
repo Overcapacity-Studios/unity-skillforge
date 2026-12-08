@@ -42,7 +42,7 @@ the fix is one line and you can see it, write the line into your notes.
 That also means: run nothing that writes to the project. No formatter, no `unity` command
 that saves a scene, a prefab or an asset, no `git` command that changes anything (`git diff`,
 `git status`, `git log` and `git show` are fine), no editing a scene "to see if it helps". The
-play check is allowed: it changes no project file, and its report goes to `Temp/`.
+play check is allowed: it changes no project file, and its report goes to `Logs/`, Unity's own log folder.
 
 ## Inputs needed
 
@@ -103,8 +103,8 @@ approved concepts and the art bible.
 ## Unity CLI commands used
 
 ```bash
-unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml
-unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml -- -anticrunchScene Assets/_Project/Scenes/Level2.unity
+unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml
+unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml -- -anticrunchScene Assets/_Project/Scenes/Level2.unity
 ```
 
 Exit codes: `0` all passed, `8` tests failed, `6` no verdict (compile error, no licence, Editor

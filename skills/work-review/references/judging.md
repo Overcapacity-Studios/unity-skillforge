@@ -60,14 +60,14 @@ You may run the play check. It changes no project file and is allowed. From the 
 folder:
 
 ```bash
-unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml
-unity test --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Temp/anticrunch-playcheck.xml -- -anticrunchScene Assets/_Project/Scenes/Level2.unity
+unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml
+unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml -- -anticrunchScene Assets/_Project/Scenes/Level2.unity
 ```
 
 The second form plays one scene. A scene that the first scene never reaches can break without
 the item's check noticing: play it when the item made it.
 
-Read the exit code, then the report in `Temp/`. `0`: it played. `8`: it failed; the report
+Read the exit code, then the report in `Logs/`. `0`: it played. `8`: it failed; the report
 says why (an exception, a `Debug.LogError`, a scene that did not load). `6`: no verdict, for a
 compile error, no Unity licence, an Editor crash, or the project open in a running Editor
 ("already open in a running Editor"). `14`: it timed out. On `6` because the user's Editor
