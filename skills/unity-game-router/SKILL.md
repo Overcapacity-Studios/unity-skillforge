@@ -104,7 +104,7 @@ Creative discussion needs neither: an idea is developed with no project, no CLI 
 | An Anticrunch run: build one work item in small verified increments | `unity-build-loop` |
 | An Anticrunch run: review one built work item, as one who did not build it | `unity-work-review` |
 | A mechanic feels floaty or off; an Anticrunch playtest of the whole build | `unity-game-feel-review` |
-| Export the game as a Windows program and a zip to send | `game-export` |
+| Export the game as a Windows program and a zip to send | `unity-game-export` |
 | Write or refactor a MonoBehaviour, asmdef layout | `core-unity-script` |
 | Tunable data, config, item or level definitions | `core-scriptable-object-data` |
 | Decoupling systems, messaging between scenes | `core-event-channels` |

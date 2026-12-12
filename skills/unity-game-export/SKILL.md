@@ -1,5 +1,5 @@
 ---
-name: game-export
+name: unity-game-export
 description: Export a finished Unity game as a Windows program a friend can run without Unity, packed in one zip, and prove it by starting the program once on its own. Use when an Anticrunch pipeline's export step starts, when the user wants an exe or a zip to send, or when an exported game does not start.
 metadata:
   version: 0.1.0

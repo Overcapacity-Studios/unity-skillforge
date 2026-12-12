@@ -208,7 +208,7 @@ steps:
   - id: export
     name: Export for Windows
     crew: builder
-    skill: game-export
+    skill: unity-game-export
     # The game the user said yes to, as one Windows program and a zip of it.
     # The check starts the exported program by itself, outside the Editor, and
     # fails on a crash, an exception, a program older than the game, or a zip

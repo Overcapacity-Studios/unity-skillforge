@@ -87,7 +87,7 @@ Load a skill by name. Each lives at `skills/<name>/SKILL.md` in the pack.
 | An Anticrunch run: build one work item in small verified increments | `unity-build-loop` |
 | An Anticrunch run: review one built work item, as one who did not build it | `unity-work-review` |
 | A mechanic feels floaty or off; an Anticrunch playtest of the whole build | `unity-game-feel-review` |
-| Export the game as a Windows program and a zip to send | `game-export` |
+| Export the game as a Windows program and a zip to send | `unity-game-export` |
 
 ## Conventions — read before writing code
 

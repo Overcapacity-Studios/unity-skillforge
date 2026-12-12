@@ -44,7 +44,7 @@ What each one does, and how it is run (from the project folder):
   Each is run as the others are, with its flags after `--`; the flags are at the top of
   `SpriteArt.cs`, `SoundArt.cs` and `ModelArt.cs`.
 - **The items check** is the plan step's own, run on its items file (the skill's step 6).
-- **The export check** is for the export step, after the build (`game-export`). You plan no
+- **The export check** is for the export step, after the build (`unity-game-export`). You plan no
   item for the export.
 
 `unity test` starts its own Editor in batch mode, so it needs a Unity licence on the machine,
