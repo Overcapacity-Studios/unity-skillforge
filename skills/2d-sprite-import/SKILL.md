@@ -2,7 +2,7 @@
 name: 2d-sprite-import
 description: Import 2D sprites with this project's pinned settings - pixels per unit, pivot, filter mode, compression and atlas membership - so every sprite is consistent. Use when adding sprite art or fixing blurry, wrongly scaled or mis-pivoted sprites. Defer to Unity's sprite-editor for slicing.
 metadata:
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Sprite import
@@ -70,6 +70,25 @@ layout. Do not restate Unity's slicing procedure — link it. See
    ```
    then check the sprite in a scene via `qa-playmode-check`.
 8. Record the asset and its licence in `design/art-bible.md` → Licensing and provenance.
+
+### The settings as a check
+
+In a game that has Anticrunch's checks (`Assets/Anticrunch/`, copied by `work-plan`), steps 3
+and 7 are two commands, run from the project folder with no Editor open on it:
+
+```bash
+unity test . --mode EditMode --filter Anticrunch.Checks.SpriteFit --output Logs/anticrunch-fit.xml -- -anticrunchFit art-source/player.png -anticrunchTo Assets/_Project/Art/Sprites/Player/Player.png -anticrunchHeight 64 -anticrunchPpu 32
+unity test . --mode EditMode --filter Anticrunch.Checks.SpriteCheck --output Logs/anticrunch-sprite.xml -- -anticrunchSprite Assets/_Project/Art/Sprites/Player -anticrunchPpu 32
+```
+
+The fit scales the picture so that what is drawn is `-anticrunchHeight` pixels tall (or the
+whole picture to `-anticrunchSize 640x360`), writes it under `Assets/`, and sets the table of
+step 3: Sprite, Single, the pixels per unit, the pivot at bottom centre (centre for a whole
+picture), no mip maps, and `-anticrunchFilter point` (Point, no compression) or bilinear.
+`-anticrunchGrid 4x1` cuts a sheet into frames of one size, as files `<Name>_0.png` on. The
+check fails (exit 8) on a `.png` under the folder that is not a sprite, has another pixels per
+unit, has mip maps, was made smaller than its file, or has nothing drawn in it; it prints each
+sprite's size in pixels and units. Both were run in Unity 6.3 (URP 2D) on generated pictures.
 
 ## Unity CLI commands used
 

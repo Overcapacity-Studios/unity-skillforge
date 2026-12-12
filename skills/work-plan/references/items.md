@@ -1,6 +1,6 @@
 # Cutting the game into items
 
-Part of the `work-plan` skill: its Step 2 in full.
+Part of the `work-plan` skill: its step 5 in full, and its step 2 (the look).
 
 ## The size of an item
 
@@ -99,8 +99,79 @@ sets an item aside when a reviewer does not pass it in its rounds, and every ite
 it in `after` goes with it. So do not chain everything to everything: an item that only comes
 later in the order needs no `after`.
 
+## Record the look first
+
+The look step left `design/art-bible.md` 🔴 with a table **Look candidates**, and the user's
+answer to "Which look?" is a letter in your context. You are the first session after the
+choice:
+
+- Under **Look candidates**: "Chosen: <letter>, <name>, by the user, <date>".
+- **Reference images**: the primary reference is that candidate's picture,
+  `design/concepts/<letter>.png`, where it is.
+- **Style prompt** and **Negative prompt**: that candidate's, copied from the table word for
+  word.
+- **Palette**: five colours read from the chosen picture, each with its role; the accent is the
+  player's.
+- **2D specifications**: complete what the look step left open (filter mode and compression:
+  Point and None for a pixel look, Bilinear otherwise; the outline). One pixels per unit for
+  the whole project: the first item's spec names the same number.
+- Set the status to 🟢 locked and the date, and record one entry with `design-decision-log`:
+  the look chosen, the four alternatives, and that the user chose it from pictures.
+
+Change nothing else in the bible. If it is 🔴 with candidates and there is no answer to "Which
+look?" in your context, say so in your reply, write the recommended candidate's prompts in as
+above, leave the status 🔴, and plan the art items anyway: their builders stop at the gate of
+`assets-gen-2d-sprite` until the user has chosen.
+
 ## Art and sound items
 
-Plan these only when your brief lists the kinds `art` and `audio`. This pipeline lists neither
-yet: its game is built and played on placeholders, and the look comes in a later version of
-it. Say so in your reply when `GAME.md` asks for art or sound.
+Plan these only when your brief lists the kinds `art` and `audio`, and art only when the bible
+has a look. They are a milestone of their own, **`look-and-sound`**, after `core-loop` and
+`levels` and before `finish`, so that the last integration item plays the game as the user will
+see and hear it. An art item must not change a level's layout.
+
+An `art` item's builder generates pictures with a tool that costs money for each one, cuts them
+to the game's sizes, and puts them into the game in place of a `PH_` placeholder. An `audio`
+item's builder does the same for sounds. Each such item:
+
+- **makes one thing or one family**: the player; one enemy; the ground and its platforms; the
+  background; the pickups; the interface pieces; the game's sound effects; the music. A
+  complete small game is 5 to 10 art items and 2 or 3 audio items, not one per sprite.
+- **names the placeholder it replaces**, by GameObject, prefab and scene, with the size it is
+  drawn at: "replaces the `PH_Player` sprite of `Assets/_Project/Prefabs/Player.prefab`, a
+  0.9 x 1.4 unit rectangle #e8693a; the character stands 1.4 units tall, 45 px at 32 pixels
+  per unit". The size is the game's, from the earlier item, never the picture's.
+- **says what the thing is in the game's own terms**, from `GAME.md`: who the character is, what
+  the enemy does, which states it has to show (idle, walk, jump; nothing the code does not
+  have). Do not write a prompt and do not describe a style: the builder takes the style prompt
+  from the bible.
+- **says which method**, when it matters: a character that only stands is one picture; one that
+  walks is a sheet of four frames in one picture (`-anticrunchGrid 4x1`); a background is one
+  whole picture at the camera's size; the ground is one picture per piece, not a tile atlas
+  (the tools here cut no atlas).
+- **changes nothing about how the game plays**: "the colliders, sizes and speeds are as they
+  were" is an acceptance line of every art item.
+- **has `after`** naming the item that made the placeholder, and nothing else. Do not chain
+  an art item on the art item before it: an item set aside takes every item that names it in
+  `after` with it, and one difficult picture then leaves the whole game on placeholders. The
+  builder finds its neighbours in the bible's provenance table without being told.
+
+Order the art so that what sets the look comes first: the player, then the ground it stands
+on, then what stands beside them, then the background, then interface pieces.
+
+Acceptance lines for art are about what a picture of the running game shows: "The player is no
+longer a rectangle: a character with a head, a body and legs stands on the ground", "Its feet
+touch the top of the ground in every picture", "The legs are in a different pose in the second
+picture than in the first", "The enemy is clearly not part of the background: it can be found
+at a glance", and one that can be read: "`Assets/_Project/Art/Sprites/Player/` passes the
+sprite check at the project's pixels per unit". Not "it looks good", and not "it matches the
+bible": the reviewer holds every asset to the bible without being told.
+
+An `audio` item's spec lists each sound by what happens in the game (the jump, a hit, a pickup,
+winning a level) and where it is played from (which script, on which event, which prefab holds
+the `AudioSource`), and for music the mood, the tempo in beats a minute and the length of the
+loop in bars, from `GAME.md`. Nobody in the run can hear, so its acceptance lines are what can
+be measured and read: "`Assets/_Project/Audio/SFX/Jump.wav` exists, is mono and shorter than
+0.6 s", "`audio/AUDIO.md` has a row for each of the four sounds", "`Assets/_Project/Audio/`
+passes the sound check: every sound is referenced by an object of the game", "The music's
+`AudioSource` has `loop` set".

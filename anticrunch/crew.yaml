@@ -1,0 +1,25 @@
+# The roles of the crew this repo offers for a task in Anticrunch: who the
+# user can hold a message to, beside Send. Format: Anticrunch's docs/PIPELINES.md.
+roles:
+  - id: artist
+    name: Artist
+    crew: artist
+    engine: unity
+    skill: assets-gen-2d-sprite
+    for: A picture, a sprite or a 3D model, made in the game's look and put into the game.
+    generates: [image, model]
+
+  - id: composer
+    name: Composer
+    crew: composer
+    engine: unity
+    skill: assets-audio-sfx
+    for: A sound effect or a piece of music, made for the game, imported and played from it.
+    generates: [sound, music]
+
+  - id: builder
+    name: Builder
+    crew: builder
+    engine: unity
+    skill: build-loop
+    for: A change to how the game plays, built in small steps, each one checked before the next.

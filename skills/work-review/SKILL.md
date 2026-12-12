@@ -2,7 +2,7 @@
 name: work-review
 description: Judge a built work item of a Unity game against its acceptance lines, as a reviewer that did not build it, from the pictures, the changed files and the play check, then write a pass or rework verdict. Use when an Anticrunch pipeline's build step opens a review, or the user asks if an item is done.
 metadata:
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Work Review
@@ -24,14 +24,14 @@ right, not to be strict.**
 
 ## When to use
 
-- An Anticrunch pipeline's build step opens a review of a `code`, `level`, `audio` or
+- An Anticrunch pipeline's build step opens a review of a `code`, `level`, `art`, `audio` or
   integration item.
 - A brief starts with "Review" and names a verdict file.
 - The user asks for a second look at something an agent just built, whether an item is really
   done, or why a built feature does not match what was asked.
 
-`audio` items are judged by what can be measured ([a sound item](references/sound.md)). Art
-items have their own reviewer, which holds them to the art bible.
+`audio` items are judged by what can be measured ([a sound item](references/sound.md)), `art`
+items where the game shows them ([an art item](references/art.md)).
 
 ## The rule that is not yours to bend
 
@@ -85,19 +85,22 @@ approved concepts and the art bible.
    concepts in `art/concept/INDEX.md` and `design/art-bible.md`. A mismatch a player would
    notice is a `rework` and goes into `mismatches` with its picture. A `PH_` placeholder is not
    a mismatch. See [the look](references/look.md).
-6. **A sound item**: judge the files, `audio/AUDIO.md`, the code that plays them and the
+6. **An art item**: judge the asset in the pictures of the running game, at the size the game
+   draws it, against the bible and its neighbours, not the raw picture; then the prompt in
+   its `.gen.json` and the sprite check. See [an art item](references/art.md).
+7. **A sound item**: judge the files, `audio/AUDIO.md`, the code that plays them and the
    prompt, measure with ffmpeg when a row looks wrong, and say it was not heard. See
    [a sound item](references/sound.md).
-7. **Decide.** `pass` when every line is met and nothing outside the item was damaged;
+8. **Decide.** `pass` when every line is met and nothing outside the item was damaged;
    `rework` when a line is not met or the item broke something that worked. Placeholder
    looks, a later item's work, a better design and doubt about the feel are not reasons.
-8. **Write the verdict** to `.anticrunch/work/<item id>/review.json`, as JSON and nothing
+9. **Write the verdict** to `.anticrunch/work/<item id>/review.json`, as JSON and nothing
    else: `verdict`, `failed` (lines copied as written), `mismatches` (look only), `notes`
    (what is wrong, where, what to change, what must not be touched; under about 300 words).
    On the last review, judge exactly as on the first and write the notes for the user too.
    The format, an example, the last review, and when you cannot judge:
    [the verdict](references/verdict.md).
-9. **End your turn.** Anticrunch reads the file; your reply in the chat is for the user and can
+10. **End your turn.** Anticrunch reads the file; your reply in the chat is for the user and can
    be two lines.
 
 ## Unity CLI commands used
@@ -125,6 +128,7 @@ Nothing else that writes. A Unity licence must be active on the machine.
 | Sound lengths and levels | `audio/AUDIO.md` |
 | Steps 1 to 4 in full | [references/judging.md](references/judging.md) |
 | The look | [references/look.md](references/look.md) |
+| An art item | [references/art.md](references/art.md) |
 | A sound item | [references/sound.md](references/sound.md) |
 | The verdict format | [references/verdict.md](references/verdict.md) |
 

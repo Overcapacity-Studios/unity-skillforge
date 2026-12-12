@@ -103,6 +103,7 @@ Creative discussion needs neither: an idea is developed with no project, no CLI 
 | An Anticrunch run: plan the build as work items, or plan a change | `work-plan` |
 | An Anticrunch run: build one work item in small verified increments | `build-loop` |
 | An Anticrunch run: review one built work item, as one who did not build it | `work-review` |
+| A mechanic feels floaty or off; an Anticrunch playtest of the whole build | `game-feel-review` |
 | Export the game as a Windows program and a zip to send | `game-export` |
 | Write or refactor a MonoBehaviour, asmdef layout | `core-unity-script` |
 | Tunable data, config, item or level definitions | `core-scriptable-object-data` |
@@ -125,6 +126,7 @@ Creative discussion needs neither: an idea is developed with no project, no CLI 
 | Enemy or NPC pathfinding and navigation | `3d-navmesh-ai` |
 | Define or enforce the visual style before making art | `assets-art-style-lock` |
 | Generate a 2D sprite, tileset or UI art | `assets-gen-2d-sprite` |
+| A turnaround (front, side, back) of an approved concept, before a 3D model | `concept-turnaround` |
 | Generate, retexture, rig or animate a 3D model | `assets-gen-3d-model` |
 | Bring an external model or texture into the project | `assets-import-pipeline` |
 | Sound effects, music, mixers | `assets-audio-sfx` |
@@ -183,15 +185,13 @@ Routing itself touches nothing. See `PACK/references/unity-cli.md`.
 
 ## Common mistakes
 
-- Guessing the dimension. It decides camera, renderer, physics and art cost, so a wrong guess is
-  rework, not a detail.
+- Guessing the dimension: it decides camera, renderer, physics and art cost, so a guess is rework.
 - Reading the whole `design/` folder. Two files, then only what `INDEX.md` points at.
 - Routing to implementation while `STATE.md` says something is broken.
 - Loading eight skills for one request, spending the context the tiering exists to save.
 - Routing a mechanic straight to code with no spec, leaving `qa-playmode-check` nothing to verify.
 - Rewriting a topic Unity's official plugin already owns instead of routing to it.
-- Routing a rough idea straight to `design-write-gdd`, so the user is handed a GDD full of
-  decisions they never made.
+- Routing a rough idea straight to `design-write-gdd`: a GDD of decisions the user never made.
 - Forcing discovery on an existing project, or re-proposing something `design/decisions.md`
   already settled.
 - Sending a bug fix or a tuning tweak through design review. Proportionality is part of the job.

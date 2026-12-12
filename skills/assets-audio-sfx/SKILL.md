@@ -2,7 +2,7 @@
 name: assets-audio-sfx
 description: Add sound effects and music with this project's mixer bus layout, naming and loudness targets, plus import settings that keep memory sane. Use when adding audio or fixing clipping, inconsistent volume or audio memory use. Defer to Unity's audio skills for mixer and optimisation specifics.
 metadata:
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Audio and SFX
@@ -16,6 +16,8 @@ plugin's root directory (plugin install), or `skills/unity-skillforge-pack/` in 
 - Adding sound effects, music or ambience.
 - Audio is clipping, inconsistently loud, or drowns out other sounds.
 - Audio memory or load time is too high.
+- An Anticrunch work item of the kind `audio`, or a task that asks for a sound or music in the
+  game: follow [In an Anticrunch audio item](#in-an-anticrunch-audio-item).
 
 ## Prefer the official skill
 
@@ -79,6 +81,65 @@ mixer procedure — link it. See `PACK/references/official-unity-skills.md`.
 12. Add a provenance row to `design/art-bible.md` for purchased or generated audio, then
     `design-update-state`.
 
+## In an Anticrunch audio item
+
+When the brief is a work item of an Anticrunch run, or a task with Anticrunch's
+`generate_sound` and `generate_music` tools, the sounds are made by a generator and this
+skill puts them into Unity. Nobody in the run can hear: everything reported is measured or
+read. The fit and the check were run in Unity 6.3 on generated sounds; **how a session
+follows this section in a run has not been seen yet** (hard rule 10).
+
+1. **Make the sounds as `sound-design` says** (a skill of `art-agent-skills`, loaded beside
+   this pack; read it first). Its steps 1 to 4 hold here as written: the list in
+   `audio/SOUNDS.md` (in a work item, the sounds the item's spec lists and no others), the
+   prompts with one mood line, one call per sound to `audio/source/<name>.mp3`, music asked
+   one bar longer than its loop, then the `audio` skill's ffmpeg steps. Three things are
+   Unity's: the design is `design/GAME.md` and the mood is the bible's audio character line;
+   there is no `.gdignore` (`audio/` is outside `Assets/`, so Unity imports none of it); and
+   the game's files go under `Assets/`: a short sound as a mono WAV to
+   `Assets/_Project/Audio/SFX/<Name>.wav`, music as an Ogg Vorbis to
+   `Assets/_Project/Audio/Music/<Name>.ogg`. Without the two tools, stop after the list, as
+   that skill says: a silent file with a sound's name is worse than no file.
+2. **Set the import** of what you wrote:
+
+   ```bash
+   unity test . --mode EditMode --filter Anticrunch.Checks.SoundFit --output Logs/anticrunch-soundfit.xml -- -anticrunchSound Assets/_Project/Audio
+   ```
+
+   An effect (under ten seconds) becomes Decompress On Load, ADPCM, mono; music becomes
+   Streaming, Vorbis: the table of step 5 above. Set none by hand.
+3. **Play them.** A sound nothing plays is not in the game. Where each is played is in the
+   item's spec; otherwise it is the event in the list's "When it plays".
+   - An effect: a serialized `AudioClip` field on the script that has the event, set in the
+     prefab or the scene, played with `PlayOneShot` on one `AudioSource` of that object (or of
+     one audio service: step 9 above). Not a new `AudioSource` per sound at runtime.
+   - Music: one `AudioSource` with `loop` set and Spatial Blend 0, on an object that outlives
+     the level (`DontDestroyOnLoad`, or the bootstrap scene of `core-scene-setup`), started
+     once. A level that reloads must not start it again from the top.
+   - Route effects to the `SFX` bus and music to `Music` when the game has the mixer of step
+     2; a small game without a mixer is not held up for one. If the music covers the effects,
+     lower the music's `AudioSource` volume: the files are all at a known level.
+   - Set the clip through the Editor's tools or an Editor script, never by editing a scene or
+     a `.meta` by hand.
+4. **Check it**, and read what it prints (each sound's length, channels, load type and peak):
+
+   ```bash
+   unity test . --mode EditMode --filter Anticrunch.Checks.SoundCheck --output Logs/anticrunch-sound.xml -- -anticrunchSound Assets/_Project/Audio
+   ```
+
+   Exit 0: every sound there is imported for what it is for, is not silent, and is referenced
+   by a scene, a prefab or an asset of the game. Exit 8: the report names each file and what
+   is wrong. Exit 6: the project is open in an Editor, or there is no licence; say that the
+   check did not run, and never close the user's Editor. The item's own check then plays the
+   game: a missing clip that throws is an error there.
+5. **Record it**: a row per sound in `audio/AUDIO.md` with the measured length and level (the
+   `audio` skill's format), each state in `audio/SOUNDS.md` set to `made, not heard`, and one
+   provenance row in the bible ("ElevenLabs through Anticrunch"; the `.gen.json` beside each
+   original holds the prompt and the cost). Then `design-update-state`.
+6. **Say at the end** what `sound-design` says to say: each sound's file, length, level and
+   where it is played; what the calls cost; **"Not heard by anyone"**, and what only ears can
+   tell; and that generated sound comes with the service's terms, which are the user's to read.
+
 ## Unity CLI commands used
 
 ```bash
@@ -88,8 +149,9 @@ unity commands --format json              # full CLI command manifest
 unity recompile --strict --format json    # verify nothing broke
 ```
 
-Import settings live in the clip's `.meta`. Change them through the Editor tools `unity list`
-reports, or an Editor script run with `eval_file`. Use fully-qualified names such as
+Import settings live in the clip's `.meta`. Change them through Anticrunch's sound fit
+(`Assets/Anticrunch/Editor/SoundArt.cs`, above), the Editor tools `unity list` reports, or an
+Editor script run with `eval_file`. Use fully-qualified names such as
 `UnityEditor.AudioImporter`. See `PACK/references/unity-cli.md`.
 
 ## Files to read (exact paths)
@@ -118,6 +180,8 @@ reports, or an Editor script run with `eval_file`. Use fully-qualified names suc
 - [ ] One-shots are pooled or routed through an audio service; no runtime `AudioSource` churn.
 - [ ] Verified in play mode: no clipping, sensible balance, correct attenuation, memory in budget.
 - [ ] Provenance recorded for purchased or generated audio.
+- [ ] In an Anticrunch audio item: the sound check passed (or the reply says it did not run),
+      and the reply says "Not heard by anyone".
 
 ## Common mistakes
 

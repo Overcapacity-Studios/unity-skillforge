@@ -5,7 +5,7 @@ Part of the `work-plan` skill: how the plan step runs again for a change the use
 The user has played what was built and asks for something else, in their own words. Your
 brief then has a section **"The change asked for"** with those words, and
 `.anticrunch/work/items.json` is there with the items built so far. This is change mode. You
-plan the change and nothing else; copy the checks again (Step 1) only when
+plan the change and nothing else; copy the checks again (step 4) only when
 `Assets/Anticrunch/` is missing.
 
 ## Read first

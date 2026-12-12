@@ -55,6 +55,11 @@ Packages this pack touches: `com.unity.render-pipelines.universal`, `com.unity.i
 `com.unity.2d.sprite`, `com.unity.test-framework`, `com.unity.pipeline` (installed by
 `unity pipeline install`).
 
+**glTF models:** Unity reads no `.glb` or `.gltf` by itself. A project that uses generated 3D
+models adds `"com.unity.cloud.gltfast": "6.22.0"` to `Packages/manifest.json` (Unity's own glTF
+importer; needs Unity 6000.0 or later; resolved and run in 6000.3.29f1 on 2026-12-12). Without it
+a `.glb` under `Assets/` is a plain file with no error, and `assets-gen-3d-model` says so.
+
 Verify what is actually installed before writing code against it:
 
 ```bash
