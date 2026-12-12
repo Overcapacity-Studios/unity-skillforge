@@ -1,6 +1,6 @@
 # An art item
 
-Part of the `work-review` skill.
+Part of the `unity-work-review` skill.
 
 An `art` item had a picture made by a generator, cut to the game's size, and put into the game
 in place of a `PH_` placeholder. A generated picture is nearly always handsome on its own. What

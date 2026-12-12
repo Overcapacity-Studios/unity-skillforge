@@ -1,6 +1,6 @@
 # The infrastructure trap, and what goes to humans
 
-Part of the `scope-control` skill.
+Part of the `unity-scope-control` skill.
 
 ## The infrastructure trap
 

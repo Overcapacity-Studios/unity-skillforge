@@ -1,5 +1,5 @@
 ---
-name: game-interview
+name: unity-game-interview
 description: Ask the user only what a game's description left open (camera, controls, verbs, win and lose, levels), one question at a time with a recommendation, then write design/GAME.md. Use when an Anticrunch pipeline's interview step starts, or when the user says "make me a game about" or "build this game".
 metadata:
   version: 0.1.0
@@ -31,7 +31,7 @@ the description already said everything.
   condition unsaid.
 
 This skill settles **what the game is**. It does not judge whether it should be built
-(`design-idea-discovery`), how big the first version is (`scope-control` does that next), or
+(`design-idea-discovery`), how big the first version is (`unity-scope-control` does that next), or
 how it looks (the look step, which writes `design/art-bible.md`). Do not ask about any of
 those here.
 
@@ -68,7 +68,7 @@ those here.
    full rules, the fields, and what not to ask (the engine, anything technical, the art style,
    the scope, sales, names): [how to ask](references/asking.md).
 4. **Write `design/GAME.md`**: Vision, Pillars, The game as agreed (one line per row, saying
-   where each answer came from), Open questions. Leave Current MVP scope for `scope-control`.
+   where each answer came from), Open questions. Leave Current MVP scope for `unity-scope-control`.
    Every answer the user gave must be on a line, in their words. The sections, the example
    and the rules: [writing GAME.md](references/game-md.md).
 5. **Record one decision** with `design-decision-log`, "The game as interviewed", not nine.
@@ -125,7 +125,7 @@ Editor.
   who does not know the craft disagree with you usefully.
 - **Design by interview.** Inventing features to have something to ask about ("should there
   be a crafting system?"). Ask about what the nine rows need; the brief decides what is in
-  the game, and `scope-control` what is in the first version.
+  the game, and `unity-scope-control` what is in the first version.
 - **Answers left in the chat.** The step is done when `GAME.md` holds every answer, not when
   the last question is answered.
 - **Turning a 3D brief into a platformer** without saying so.

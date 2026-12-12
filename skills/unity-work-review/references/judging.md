@@ -1,6 +1,6 @@
 # How to judge
 
-Part of the `work-review` skill.
+Part of the `unity-work-review` skill.
 
 ## 1. Look before you read
 

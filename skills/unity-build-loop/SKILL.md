@@ -1,5 +1,5 @@
 ---
-name: build-loop
+name: unity-build-loop
 description: Run an implement-verify-fix loop, one change per verification, instead of writing a large batch of unverified code. Use when an Anticrunch pipeline's build step starts a code or level item, for any multi-step change, when a fix did not work, or when several things fail at once.
 metadata:
   version: 0.1.0

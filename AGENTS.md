@@ -66,7 +66,7 @@ Load a skill by name. Each lives at `skills/<name>/SKILL.md` in the pack.
 | Enemy or NPC pathfinding and navigation | `3d-navmesh-ai` |
 | Define or enforce the visual style before making art | `assets-art-style-lock` |
 | Generate a 2D sprite, tileset or UI art | `assets-gen-2d-sprite` |
-| A turnaround (front, side, back) of an approved concept, before a 3D model | `concept-turnaround` |
+| A turnaround (front, side, back) of an approved concept, before a 3D model | `unity-concept-turnaround` |
 | Generate, retexture, rig or animate a 3D model | `assets-gen-3d-model` |
 | Bring an external model or texture into the project correctly | `assets-import-pipeline` |
 | Sound effects, music, mixers | `assets-audio-sfx` |
@@ -81,12 +81,12 @@ Load a skill by name. Each lives at `skills/<name>/SKILL.md` in the pack.
 | Record a design decision, or check a proposal against one | `design-decision-log` |
 | Too much scope, cut it down | `design-scope-cut` |
 | Record what changed, update project status | `design-update-state` |
-| An Anticrunch run: the interview that settles what the brief left open | `game-interview` |
-| An Anticrunch run: the smallest complete game, or a feature request to triage | `scope-control` |
+| An Anticrunch run: the interview that settles what the brief left open | `unity-game-interview` |
+| An Anticrunch run: the smallest complete game, or a feature request to triage | `unity-scope-control` |
 | An Anticrunch run: plan the build as work items, or plan a change | `work-plan` |
-| An Anticrunch run: build one work item in small verified increments | `build-loop` |
-| An Anticrunch run: review one built work item, as one who did not build it | `work-review` |
-| A mechanic feels floaty or off; an Anticrunch playtest of the whole build | `game-feel-review` |
+| An Anticrunch run: build one work item in small verified increments | `unity-build-loop` |
+| An Anticrunch run: review one built work item, as one who did not build it | `unity-work-review` |
+| A mechanic feels floaty or off; an Anticrunch playtest of the whole build | `unity-game-feel-review` |
 | Export the game as a Windows program and a zip to send | `game-export` |
 
 ## Conventions — read before writing code

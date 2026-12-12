@@ -1,10 +1,10 @@
 # Writing design/GAME.md
 
-Part of the `game-interview` skill.
+Part of the `unity-game-interview` skill.
 
 The pack has no template for `design/GAME.md`; use these sections, in this order:
 **Vision**, **Pillars**, **The game, as agreed**, **Open questions**, and **Current MVP
-scope**, which `scope-control` fills next. The interview fills the first four:
+scope**, which `unity-scope-control` fills next. The interview fills the first four:
 
 - **Vision**: the game in a sentence and the experience it is for, from the brief, in the
   user's words where they gave any.
@@ -31,7 +31,7 @@ scope**, which `scope-control` fills next. The interview fills the first four:
   session.
 - **Open questions**: anything the user raised that the nine rows do not hold.
 
-Leave **Current MVP scope** for `scope-control`.
+Leave **Current MVP scope** for `unity-scope-control`.
 
 ## The decision entry
 

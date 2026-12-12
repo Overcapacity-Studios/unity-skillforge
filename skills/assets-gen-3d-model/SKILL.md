@@ -67,7 +67,7 @@ naming a provider you cannot reach.
    - From concept art → `meshy_image_to_3d`, or `meshy_multi_image_to_3d` for several views. If
      concept art exists, prefer this: it holds style far better than text alone. A subject with a
      line in `art/concept/INDEX.md` is made from its concept, and from the views cut from its
-     turnaround (`art/concept/<name>-views/`, `concept-turnaround`) when there are any. With
+     turnaround (`art/concept/<name>-views/`, `unity-concept-turnaround`) when there are any. With
      Anticrunch's `generate_model`, give `subject` and it gathers them.
 5. **Generation is asynchronous.** Each call returns a task. Poll `meshy_get_task_status` until it
    completes, and only then download. Never assume a result is ready, and do not start a dependent

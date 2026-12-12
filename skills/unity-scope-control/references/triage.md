@@ -1,6 +1,6 @@
 # Feature triage
 
-Part of the `scope-control` skill.
+Part of the `unity-scope-control` skill.
 
 Every incoming feature gets exactly one verdict:
 

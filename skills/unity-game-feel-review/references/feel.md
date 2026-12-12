@@ -1,6 +1,6 @@
 # What makes feel, in Unity
 
-Part of the `game-feel-review` skill.
+Part of the `unity-game-feel-review` skill.
 
 ## The forgiveness layer
 

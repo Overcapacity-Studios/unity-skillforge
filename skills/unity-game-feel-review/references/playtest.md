@@ -1,6 +1,6 @@
 # The findings of a playtest
 
-Part of the `game-feel-review` skill.
+Part of the `unity-game-feel-review` skill.
 
 Write the file your brief names, `.anticrunch/work/playtest-<n>/findings.json`, as JSON and
 nothing else. Each finding becomes a work item: a fresh builder builds it from its own words,

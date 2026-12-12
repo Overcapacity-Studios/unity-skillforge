@@ -66,7 +66,7 @@ steps:
   - id: interview
     name: Interview
     crew: director
-    skill: game-interview
+    skill: unity-game-interview
     # The session asks through ask_user, one question at a time, and only what
     # the brief left open. The answers must end up in the file below: the next
     # step's fresh session knows nothing else of them.
@@ -78,10 +78,10 @@ steps:
   - id: scope
     name: MVP scope
     crew: director
-    skill: scope-control
+    skill: unity-scope-control
     inputs:
       game: design/GAME.md
-      propose: the smallest complete game (the "complete MVP" rule of scope-control), not a prototype and not a part of a game
+      propose: the smallest complete game (the "complete MVP" rule of unity-scope-control), not a prototype and not a part of a game
       output: write "In" and "Cut, and why" under "Current MVP scope" in design/GAME.md, and record it with design-decision-log
       reply: end with the two lists in your reply, so that the user can answer the gate from the chat
     gate:
@@ -149,7 +149,7 @@ steps:
       # back twice at most; after that the item is set aside and the run goes on.
       # The reviewer is also told the concepts of art/concept/INDEX.md and the
       # art bible below, and sends back what does not look like them.
-      review: { skill: work-review, rounds: 2, look: design/art-bible.md }
+      review: { skill: unity-work-review, rounds: 2, look: design/art-bible.md }
       # Once every item of the build (or of a change) has ended, the game is
       # recorded being played (twelve frames of scripted input over six
       # seconds, and frames.txt, what was held at each) and a session that
@@ -158,7 +158,7 @@ steps:
       # most, is built as code, level, art or audio items, each reviewed,
       # before the gate below. `<item>` is the playtest's id.
       playtest:
-        skill: game-feel-review
+        skill: unity-game-feel-review
         capture: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-playtest.xml -- -anticrunchItem <item> -anticrunchFrames }
         shows: ['.anticrunch/work/<item>/frames/*.png']
       kinds:
@@ -167,12 +167,12 @@ steps:
         # plays it again and takes three pictures of it for the reviewer.
         # `<item>` is the item's id.
         code:
-          skill: build-loop
+          skill: unity-build-loop
           done: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml }
           capture: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-capture.xml -- -anticrunchItem <item> }
           shows: ['.anticrunch/work/<item>/shots/*.png']
         level:
-          skill: build-loop
+          skill: unity-build-loop
           done: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml }
           capture: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-capture.xml -- -anticrunchItem <item> }
           shows: ['.anticrunch/work/<item>/shots/*.png']
@@ -181,7 +181,7 @@ steps:
         # them into the game in place of a placeholder. So it is checked and
         # photographed as a code item is: the game must still play, and the
         # asset is judged in the pictures of the running game. Its reviewer,
-        # work-review, holds it to the art bible and to the concepts.
+        # unity-work-review, holds it to the art bible and to the concepts.
         art:
           skill: assets-gen-2d-sprite
           generates: [image]
@@ -192,7 +192,7 @@ steps:
         # generate_music (the sound-design skill of art-agent-skills), trims
         # and levels them with ffmpeg, and plays them from the game. The game
         # must still play. There is no capture and nothing to show: no session
-        # can hear. Its reviewer, work-review, holds it to what can be
+        # can hear. Its reviewer, unity-work-review, holds it to what can be
         # measured and read (the files, their lengths and levels in
         # audio/AUDIO.md, the objects that play them) and says that nobody has
         # heard it. The user hears it at the gate below.

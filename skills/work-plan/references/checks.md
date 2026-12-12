@@ -24,9 +24,9 @@ What each one does, and how it is run (from the project folder):
 - **The playtest's frames**: the capture with `-anticrunchFrames` saves twelve frames over six
   seconds to `.anticrunch/work/playtest-<n>/frames/`, with `frames.txt` (the time and what was
   held at each), and leaves out the actions that stop play. Anticrunch runs it once the build has
-  ended, for `game-feel-review`.
+  ended, for `unity-game-feel-review`.
 - **The cut** (`CutSheet`, Edit Mode) cuts a turnaround sheet into its views for
-  `concept-turnaround`. It is not an item's check.
+  `unity-concept-turnaround`. It is not an item's check.
 - **The art tools** (Edit Mode) put a generated file into the game and prove it is there. They
   are not an item's check; the builder of an `art` or `audio` item runs them, and an
   acceptance line may name the check:

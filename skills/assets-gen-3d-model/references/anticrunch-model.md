@@ -14,7 +14,7 @@ been seen yet**, and neither has such a model drawn in a 3D scene (hard rule 10)
    that the project has no glTF importer, and the file is a plain file in the project.
 2. **A concept first.** Ask for a model only of a subject with an approved concept on its line
    of `art/concept/INDEX.md`, and for one seen from behind, cut its turnaround into views
-   first (`concept-turnaround`): a model made from them agrees with the concept far better.
+   first (`unity-concept-turnaround`): a model made from them agrees with the concept far better.
 3. **Make it**: `subject` the name on the index line, `prompt` what it is (kept in the
    record), `path` under `Assets/_Project/Art/Models/<Subject>/<Subject>.glb` (Unity imports
    only what is under `Assets/`), `texture` left at its default. A call takes a few minutes

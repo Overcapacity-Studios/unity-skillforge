@@ -1,5 +1,5 @@
 // Anticrunch's checks: a turnaround sheet cut into its views. Copied into the
-// game as Assets/Anticrunch/ by the work-plan skill; the concept-turnaround
+// game as Assets/Anticrunch/ by the work-plan skill; the unity-concept-turnaround
 // skill runs it.
 //
 //   unity test . --mode EditMode --filter Anticrunch.Checks.CutSheet --output Logs/anticrunch-cut.xml -- -anticrunchCut art/concept/hero-turnaround.png

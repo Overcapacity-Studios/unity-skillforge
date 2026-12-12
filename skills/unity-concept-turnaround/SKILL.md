@@ -1,5 +1,5 @@
 ---
-name: concept-turnaround
+name: unity-concept-turnaround
 description: Make a turnaround sheet (front, side and back of one approved character, creature or prop) from its concept picture, cut it into single views, and record it in art/concept/INDEX.md. Use before a 3D model of a subject, when it turns or is seen from behind, or when asked for a model sheet.
 metadata:
   version: 0.1.0

@@ -103,7 +103,7 @@ writes the choice into the bible and locks it. Follow
 Art cannot match a concept exactly; what keeps it close is passing the concept as a reference on
 **every** picture of that subject. So each character, creature or prop the user approves gets one
 canonical picture in `art/concept/` (at the repo root, outside `Assets/`), listed in
-`art/concept/INDEX.md` in the format `concept-turnaround` gives, and every later picture names it.
+`art/concept/INDEX.md` in the format `unity-concept-turnaround` gives, and every later picture names it.
 
 - **A picture the user gave** ("make the hero look like this") is the concept unless they say it
   is only a mood. With Anticrunch's `generate_image`, pass the path you were given in `references`
@@ -116,7 +116,7 @@ canonical picture in `art/concept/` (at the repo root, outside `Assets/`), liste
 - **Every later picture of a subject** passes its concept as a reference (`subject: <name>` with
   `generate_image`). Say so in the asset's spec, so a fresh session does too.
 - **A subject seen from several sides** (a 3D model, a character that turns) gets a turnaround
-  next: `concept-turnaround`.
+  next: `unity-concept-turnaround`.
 
 ## Unity CLI commands used
 

@@ -1,6 +1,6 @@
 # How to ask
 
-Part of the `game-interview` skill.
+Part of the `unity-game-interview` skill.
 
 ## The tool
 
@@ -53,5 +53,5 @@ what, as a `text` question, and take it from there.
 
 The engine and anything technical: packages, the render pipeline, the input system. The art
 style, the palette, flat or painted: the look step shows pictures for that, and a question in
-words is the worse tool. How much of it to build first: `scope-control` proposes that next.
+words is the worse tool. How much of it to build first: `unity-scope-control` proposes that next.
 Whether it will sell. Names of things, unless the brief turns on one.

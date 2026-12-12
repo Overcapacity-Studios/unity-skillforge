@@ -1,6 +1,6 @@
 # The verdict
 
-Part of the `work-review` skill.
+Part of the `unity-work-review` skill.
 
 **`pass`** when every acceptance line is met and nothing outside the item was damaged.
 

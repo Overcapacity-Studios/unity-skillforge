@@ -1,5 +1,5 @@
 ---
-name: scope-control
+name: unity-scope-control
 description: Propose the smallest complete game, triage feature requests against the MVP, and challenge content plans and infrastructure that come before verified fun. Use when an Anticrunch pipeline's scope step starts, when the user proposes a feature, many levels or a backend, or asks what belongs in the MVP.
 metadata:
   version: 0.1.0

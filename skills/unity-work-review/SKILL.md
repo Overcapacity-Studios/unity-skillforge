@@ -1,5 +1,5 @@
 ---
-name: work-review
+name: unity-work-review
 description: Judge a built work item of a Unity game against its acceptance lines, as a reviewer that did not build it, from the pictures, the changed files and the play check, then write a pass or rework verdict. Use when an Anticrunch pipeline's build step opens a review, or the user asks if an item is done.
 metadata:
   version: 0.2.0

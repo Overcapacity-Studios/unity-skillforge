@@ -21,5 +21,5 @@ roles:
     name: Builder
     crew: builder
     engine: unity
-    skill: build-loop
+    skill: unity-build-loop
     for: A change to how the game plays, built in small steps, each one checked before the next.

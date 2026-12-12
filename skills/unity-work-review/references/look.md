@@ -1,6 +1,6 @@
 # The look
 
-Part of the `work-review` skill.
+Part of the `unity-work-review` skill.
 
 When your brief has a section **The look**, the game has concepts the user approved
 (`art/concept/INDEX.md`, one picture per character, creature or prop) and, often, a file that

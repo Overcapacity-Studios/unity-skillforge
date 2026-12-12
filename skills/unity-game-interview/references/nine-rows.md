@@ -1,6 +1,6 @@
 # What a buildable game needs settled
 
-Part of the `game-interview` skill. These nine things. A builder cannot start without each of
+Part of the `unity-game-interview` skill. These nine things. A builder cannot start without each of
 them, and each one changes what gets built:
 
 | | What must be known | Typical answers |

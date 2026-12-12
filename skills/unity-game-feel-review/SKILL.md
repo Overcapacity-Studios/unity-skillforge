@@ -1,5 +1,5 @@
 ---
-name: game-feel-review
+name: unity-game-feel-review
 description: Judge how a Unity game feels to play (input buffering, coyote time, hit feedback, the camera, response curves) and say what to change. Use when a mechanic feels floaty, stiff, mushy or off, or for an Anticrunch playtest, which judges the whole game from frames of play and writes findings as items.
 metadata:
   version: 0.1.0
@@ -31,7 +31,7 @@ have been taken, by hand, in Unity 6.3.
 - An Anticrunch pipeline's build step opens a playtest: every item of the build (or of a
   change) has ended and the game is to be judged as a whole.
 
-Not for: judging one work item against its acceptance lines (`work-review`), or whether the
+Not for: judging one work item against its acceptance lines (`unity-work-review`), or whether the
 game is worth making (the `game-director` agent).
 
 ## Inputs needed

@@ -1,6 +1,6 @@
 # The complete MVP
 
-Part of the `scope-control` skill.
+Part of the `unity-scope-control` skill.
 
 The prototype-first rule answers "is this fun?". A different question is sometimes the one
 asked: the user has described a game and wants **a first version to play**, start to finish.
