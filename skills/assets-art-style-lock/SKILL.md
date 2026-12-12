@@ -2,7 +2,7 @@
 name: assets-art-style-lock
 description: Create or read the art bible that locks a project's visual style - reference images, a reusable style prompt, palette and per-dimension asset specs. Use before generating, buying or importing any asset. Every asset request must quote this file, and an unlocked style blocks asset work.
 metadata:
-  version: 0.2.0
+  version: 0.3.0
 ---
 
 # Art style lock
@@ -16,6 +16,8 @@ plugin's root directory (plugin install), or `skills/unity-skillforge-pack/` in 
 - Before the first asset of a project is generated, bought or imported.
 - Any asset request where `design/art-bible.md` is missing or still has placeholder fields.
 - The art has drifted: new assets do not look like older ones.
+- An Anticrunch pipeline's look step starts: follow [In an Anticrunch look step](references/look-step.md)
+  instead of the steps below.
 
 **This is a gate.** `assets-gen-2d-sprite`, `assets-gen-3d-model` and `assets-import-pipeline` all
 refuse to proceed on an unlocked style, because an unlocked style means every asset is a different
@@ -87,6 +89,35 @@ Conditions, all of them:
 11. Note the lock in `design/STATE.md` via `design-update-state`. Changing the style prompt later is
     a style change: bump the date and say so, because existing assets will no longer match.
 
+## In an Anticrunch look step
+
+Anticrunch's `game-mvp` pipeline runs this skill as one step, between the scope and the plan:
+at most three questions, five pictures of one moment of play in five directions, written to
+`design/concepts/a.png` to `e.png`, and the bible with all five as candidates, **not locked**.
+The gate shows the pictures and the user answers with a letter; the plan step (`work-plan`)
+writes the choice into the bible and locks it. Follow
+[the look step](references/look-step.md), every step of it.
+
+### Concept lock: one canonical picture per subject
+
+Art cannot match a concept exactly; what keeps it close is passing the concept as a reference on
+**every** picture of that subject. So each character, creature or prop the user approves gets one
+canonical picture in `art/concept/` (at the repo root, outside `Assets/`), listed in
+`art/concept/INDEX.md` in the format `concept-turnaround` gives, and every later picture names it.
+
+- **A picture the user gave** ("make the hero look like this") is the concept unless they say it
+  is only a mood. With Anticrunch's `generate_image`, pass the path you were given in `references`
+  with `subject` set to the subject's name: Anticrunch keeps a copy in `art/concept/` and says
+  where; use that path from then on. Otherwise copy it to `art/concept/<name>.png` yourself.
+- **A picture agreed in the chat** (a character sheet, a creature design) is copied to
+  `art/concept/<name>.png`.
+- **Write its line** in `art/concept/INDEX.md` as soon as it is approved. Only approved concepts
+  go there: the index is what everything later agrees with.
+- **Every later picture of a subject** passes its concept as a reference (`subject: <name>` with
+  `generate_image`). Say so in the asset's spec, so a fresh session does too.
+- **A subject seen from several sides** (a 3D model, a character that turns) gets a turnaround
+  next: `concept-turnaround`.
+
 ## Unity CLI commands used
 
 None. This skill writes design documents only and does not touch the Unity Editor. If you need to
@@ -107,6 +138,8 @@ See `PACK/references/unity-cli.md`.
 | Design map | `design/INDEX.md` |
 | Mood, audience, pillars | `design/pitch.md` |
 | The file being created | `design/art-bible.md` |
+| Approved concepts of subjects | `art/concept/INDEX.md` |
+| The look step's five pictures | `design/concepts/a.png` to `e.png` |
 | Template to copy | `PACK/templates/game-design/art-bible.md` |
 | Where reference images and placeholders go | `PACK/rules/folder-conventions.md` |
 | What a prototype is allowed to use instead | the `design-prototype-plan` skill |
@@ -126,6 +159,9 @@ See `PACK/references/unity-cli.md`.
 - [ ] The licensing and provenance table exists.
 - [ ] Status is 🟢 only if every item above holds; otherwise what is missing is stated.
 - [ ] If this was a prototype request, the placeholder exception was used instead of a rushed lock.
+- [ ] Every approved subject concept is in `art/concept/` with its line in `art/concept/INDEX.md`.
+- [ ] In an Anticrunch look step: five pictures of the same moment, the candidates table, status
+      still 🔴, and a reply that ends with the five letters and the recommendation.
 
 ## Common mistakes
 
@@ -143,3 +179,5 @@ See `PACK/references/unity-cli.md`.
 - Rushing a lock so one prototype asset can be generated, so the whole game's look is decided by a
   placeholder nobody was thinking about.
 - Letting a `PH_` placeholder survive into the shipped build because it was never recorded.
+- Locking the bible in an Anticrunch look step. The user chooses at the gate, after the session
+  has ended.

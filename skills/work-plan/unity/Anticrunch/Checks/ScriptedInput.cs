@@ -21,6 +21,8 @@ namespace Anticrunch.Checks
     /// in a fixed order, so two runs press the same things. A game with no
     /// keyboard binding gets the keys most games use. With only the old Input
     /// Manager there is nothing to press: the game is played with no input.
+    /// For a playtest's frames the actions that take the player out of play
+    /// (a pause or a menu) are left out, unless they are named.
     /// </summary>
     public sealed class ScriptedInput : IDisposable
     {
@@ -44,7 +46,8 @@ namespace Anticrunch.Checks
         private readonly InputSettings.BackgroundBehavior _backgroundBehavior;
 
         /// <param name="only">The action names to press, in this order; null: every action of the game.</param>
-        public ScriptedInput(IList<string> only = null)
+        /// <param name="playOnly">Leave out the actions that stop play (pause, menu, quit...) when <paramref name="only"/> is null.</param>
+        public ScriptedInput(IList<string> only = null, bool playOnly = false)
         {
             // Input reaches the game in the Editor's play mode whatever has the
             // focus: a test has no Game view to focus. The project's own settings
@@ -66,7 +69,7 @@ namespace Anticrunch.Checks
             if (_copy != null) InputSystem.settings = _copy;
             _keyboard = InputSystem.AddDevice<Keyboard>("AnticrunchKeyboard");
             _keyboard.MakeCurrent();
-            foreach (var press in OwnKeys(only)) _presses.Add(press);
+            foreach (var press in OwnKeys(only, playOnly)) _presses.Add(press);
             OwnPresses = _presses.Count;
             if (_presses.Count == 0)
             {
@@ -78,7 +81,7 @@ namespace Anticrunch.Checks
         }
 
         /// <summary>The keyboard keys bound to the game's actions, each part of a composite on its own.</summary>
-        private IEnumerable<(string label, string key)> OwnKeys(IList<string> only)
+        private IEnumerable<(string label, string key)> OwnKeys(IList<string> only, bool playOnly)
         {
             var asset = InputSystem.actions;
             if (asset == null) yield break;
@@ -86,6 +89,7 @@ namespace Anticrunch.Checks
             foreach (var action in asset.actionMaps.SelectMany(map => map.actions))
             {
                 if (only != null && !only.Contains(action.name)) continue;
+                if (only == null && playOnly && LeavesPlay(action.name)) continue;
                 foreach (var binding in action.bindings)
                 {
                     if (binding.isComposite || string.IsNullOrEmpty(binding.effectivePath)) continue;
@@ -127,7 +131,7 @@ namespace Anticrunch.Checks
             UnityEngine.Object.Destroy(_copy);
         }
 #else
-        public ScriptedInput(IList<string> only = null)
+        public ScriptedInput(IList<string> only = null, bool playOnly = false)
         {
             Debug.Log("ANTICRUNCH: the Input System package is not in the project; the game is played with no input.");
         }
@@ -141,6 +145,13 @@ namespace Anticrunch.Checks
         {
         }
 #endif
+
+        /// <summary>True for an action that takes the player out of play: a pause, a menu, a way back.</summary>
+        public static bool LeavesPlay(string action)
+        {
+            var name = action.ToLowerInvariant();
+            return new[] { "pause", "menu", "quit", "back", "cancel", "escape" }.Any(name.Contains);
+        }
 
         /// <summary>Presses what is due after <paramref name="played"/> seconds of game time.</summary>
         public void At(float played)

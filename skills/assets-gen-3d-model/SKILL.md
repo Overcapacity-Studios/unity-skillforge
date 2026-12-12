@@ -1,8 +1,8 @@
 ---
 name: assets-gen-3d-model
-description: Generate, retexture, rig and animate 3D models through the Meshy MCP server, then hand the download to the import pipeline. Use when a 3D project needs a model it does not have. Requires a locked art bible and a paid Meshy plan, and generation is asynchronous.
+description: Generate a 3D model with Anticrunch's generate_model tool and make it a checked prefab with a collider, or generate, retexture, rig and animate one through the Meshy MCP server. Use when a 3D project needs a model it does not have. Requires a locked art bible; Meshy needs a paid plan.
 metadata:
-  version: 0.2.0
+  version: 0.3.0
 ---
 
 # Generate 3D models
@@ -29,9 +29,16 @@ real credits per attempt.
 If the goal is a **gameplay prototype**, do not generate at all: a capsule and a cube test the
 mechanic for free. Marked `PH_` placeholders need no lock — see `design-prototype-plan`.
 
+## With Anticrunch's generate_model
+
+When the session has Anticrunch's `mcp__anticrunch__generate_model` tool, use it and not the
+Meshy MCP server: the glTF importer package first, the model made from the subject's concept
+under `Assets/`, a prefab at the game's height with a collider made by the model fit, and the
+model check. Follow [the Anticrunch path](references/anticrunch-model.md), every step of it.
+
 ## Provider: Meshy MCP
 
-The documented primary path is the Meshy MCP server. **Tool names are exact** — snake_case with a
+Without Anticrunch's tool, the documented path is the Meshy MCP server. **Tool names are exact** — snake_case with a
 `meshy_` prefix. The full verified list is in `PACK/references/meshy-mcp-tools.md`; do not invent
 variants.
 
@@ -58,7 +65,10 @@ naming a provider you cannot reach.
 4. Generate, using the art bible style prompt verbatim plus the subject, and the negative prompt:
    - Text to mesh → `meshy_text_to_3d`, then `meshy_text_to_3d_refine` for the detailed pass.
    - From concept art → `meshy_image_to_3d`, or `meshy_multi_image_to_3d` for several views. If
-     concept art exists, prefer this: it holds style far better than text alone.
+     concept art exists, prefer this: it holds style far better than text alone. A subject with a
+     line in `art/concept/INDEX.md` is made from its concept, and from the views cut from its
+     turnaround (`art/concept/<name>-views/`, `concept-turnaround`) when there are any. With
+     Anticrunch's `generate_model`, give `subject` and it gathers them.
 5. **Generation is asynchronous.** Each call returns a task. Poll `meshy_get_task_status` until it
    completes, and only then download. Never assume a result is ready, and do not start a dependent
    step before the previous one has completed.
@@ -93,6 +103,12 @@ unity recompile --strict --format json    # verify nothing broke after the impor
 ```
 
 Import settings are applied by `assets-import-pipeline`. See `PACK/references/unity-cli.md`.
+With Anticrunch's checks in the game (`Assets/Anticrunch/Editor/ModelArt.cs`):
+
+```bash
+unity test . --mode EditMode --filter Anticrunch.Checks.ModelFit --output Logs/anticrunch-modelfit.xml -- -anticrunchModel <file.glb> -anticrunchTo Assets/_Project/Prefabs/<Folder>/<Name>.prefab -anticrunchHeight <units>
+unity test . --mode EditMode --filter Anticrunch.Checks.ModelCheck --output Logs/anticrunch-model.xml -- -anticrunchPrefab Assets/_Project/Prefabs/<Folder>/<Name>.prefab -anticrunchHeight <units>
+```
 
 ## Files to read (exact paths)
 
@@ -102,6 +118,8 @@ Import settings are applied by `assets-import-pipeline`. See `PACK/references/un
 | Design map | `design/INDEX.md` |
 | Style prompt, 3D specs, provenance | `design/art-bible.md` |
 | Exact Meshy tool names and working rules | `PACK/references/meshy-mcp-tools.md` |
+| The glTF importer package and its version | `PACK/references/unity-versions.md` |
+| Approved concepts and their turnarounds | `art/concept/INDEX.md` |
 | Provider licensing caveats | `PACK/references/asset-licensing.md` |
 | Where generated masters live | `PACK/rules/folder-conventions.md` |
 | Import settings owner | the `assets-import-pipeline` skill |
@@ -110,8 +128,10 @@ Import settings are applied by `assets-import-pipeline`. See `PACK/references/un
 ## Done checklist
 
 - [ ] The art bible is 🟢 locked and its 3D specifications are filled.
-- [ ] The Meshy MCP server was confirmed available in this session.
-- [ ] `meshy_check_balance` was run and the cost reported to the user before generating.
+- [ ] With Anticrunch's `generate_model`: the glTF importer is in the manifest, the prefab was
+      made with the fit, and the model check passed (or the reply says it did not run).
+- [ ] On the Meshy path: the MCP server was confirmed available in this session, and
+      `meshy_check_balance` was run and the cost reported to the user before generating.
 - [ ] Every request used the bible's style prompt verbatim, plus the negative prompt.
 - [ ] Each async task was polled with `meshy_get_task_status` before the next step.
 - [ ] Poly count is within the art bible budget.
@@ -123,6 +143,7 @@ Import settings are applied by `assets-import-pipeline`. See `PACK/references/un
 
 ## Common mistakes
 
+- Placing the `.glb` in a scene, or asking for one in a project without the glTF importer.
 - Inventing a tool name. The names are exact and `meshy_`-prefixed; use
   `PACK/references/meshy-mcp-tools.md`.
 - Downloading before `meshy_get_task_status` reports completion, and getting a partial or missing

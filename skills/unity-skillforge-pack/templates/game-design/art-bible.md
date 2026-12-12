@@ -9,6 +9,16 @@ the style is NOT locked and asset generation must stop and ask.
 **Status:** 🔴 not locked | 🟢 locked
 **Updated:** YYYY-MM-DD
 
+## Look candidates
+
+Only when the look was chosen from pictures (an Anticrunch look step). The scene every picture
+shows: <two or three sentences>. Recommended: <letter, and why in one sentence>.
+Chosen: <letter, by the user, YYYY-MM-DD> | not chosen yet.
+
+| | Name | Picture | Style prompt | Negative prompt | Good and bad for this game | Cost to produce |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | | `design/concepts/a.png` | | | | |
+
 ## Reference images
 
 The style is defined by images, not adjectives. At least one is required to lock.
@@ -52,6 +62,12 @@ watermark, extra limbs, busy background">
 | Light | `#______` | Highlight, UI background |
 
 Colour space is **Linear** (see `references/urp-settings.md`). Author hex values as sRGB.
+
+## Concepts of subjects
+
+The approved concept of every character, creature and prop: `art/concept/INDEX.md`, one line each
+(its picture, what it is, its turnaround, what was made from it). Every picture of a subject is
+made with its concept as a reference. Not repeated here: link the index.
 
 ## 2D specifications
 

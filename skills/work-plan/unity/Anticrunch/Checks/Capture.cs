@@ -13,7 +13,18 @@
 //
 // `scene` is the scene to show, `seconds` how long to run it (2 to 30, 6 when
 // left out), `press` the actions to hold in turn (every action of the game
-// when left out). Every camera that draws to the screen is drawn, in depth
+// when left out).
+//
+// With -anticrunchFrames it records play for a playtest instead: twelve
+// frames, evenly spread over the same six seconds, into
+// .anticrunch/work/<id>/frames/frame-01.png to frame-12.png, and frames.txt
+// beside them, one line per frame with its time and what was held, so that
+// the game's feel can be judged from them. The actions it holds by default
+// then leave out those that stop play (pause, menu, quit, back, cancel,
+// escape); capture.json's `press` may still name them.
+//
+//   unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-playtest.xml -- -anticrunchItem playtest-1 -anticrunchFrames
+// Every camera that draws to the screen is drawn, in depth
 // order, with the uGUI canvases and UI Toolkit panels over them. A picture of
 // one flat colour is a scene that did not draw: it is not saved, and a run
 // that saves none fails. It needs a graphics device: an Editor started with
@@ -35,6 +46,7 @@ namespace Anticrunch.Checks
     public class Capture
     {
         private const int Shots = 3;
+        private const int Frames = 12;
         private const int Width = 1280;
         private const int Height = 720;
         private const float WarmUpSeconds = 0.8f;
@@ -63,20 +75,25 @@ namespace Anticrunch.Checks
             {
                 Assert.Fail("There is no graphics device: the Editor was started with -nographics and draws nothing.");
             }
+            var frames = Args.Has("-anticrunchFrames");
+            var count = frames ? Frames : Shots;
             var work = Path.Combine(Launch.ProjectFolder, ".anticrunch", "work", item);
-            var shots = Path.Combine(work, "shots");
+            var shots = Path.Combine(work, frames ? "frames" : "shots");
+            var logFile = Path.Combine(shots, "frames.txt");
             Directory.CreateDirectory(shots);
             // Pictures of an earlier round are not this round's.
             foreach (var old in Directory.GetFiles(shots, "*.png")) File.Delete(old);
+            if (File.Exists(logFile)) File.Delete(logFile);
 
             var wanted = Read(Path.Combine(work, "capture.json"));
             var seconds = Mathf.Clamp(wanted.seconds > 0 ? wanted.seconds : 6f, 2f, 30f);
             yield return Launch.Scene(wanted.scene);
-            Debug.Log($"ANTICRUNCH capture {item}: {seconds:0} s");
+            Debug.Log($"ANTICRUNCH capture {item}: {seconds:0} s{(frames ? ", frames" : "")}");
 
             var saved = 0;
             var taken = 0;
-            var frames = 0;
+            var frame = 0;
+            var log = new List<string>();
             Time.captureDeltaTime = 1f / Fps;
             var press = wanted.press != null && wanted.press.Length > 0 ? wanted.press : null;
             // A batch Editor has no screen, so nothing draws the cameras between
@@ -84,27 +101,33 @@ namespace Anticrunch.Checks
             // material showed grey in it). They are drawn every frame, as on a
             // player's screen, into a picture nobody keeps.
             var unseen = RenderTexture.GetTemporary(Width, Height, 24, RenderTextureFormat.ARGB32);
-            using (var input = new ScriptedInput(press))
+            using (var input = new ScriptedInput(press, frames))
             {
                 try
                 {
-                    while (taken < Shots)
+                    while (taken < count)
                     {
-                        var played = frames / Fps;
+                        var played = frame / Fps;
                         input.At(played);
-                        var due = WarmUpSeconds + (seconds - WarmUpSeconds) * taken / (Shots - 1);
+                        var due = WarmUpSeconds + (seconds - WarmUpSeconds) * taken / (count - 1);
                         if (played >= due)
                         {
                             taken++;
-                            var picture = Path.Combine(shots, $"shot-{taken}.png");
+                            var name = frames ? $"frame-{taken:00}.png" : $"shot-{taken}.png";
+                            var picture = Path.Combine(shots, name);
                             yield return Take(picture);
-                            if (File.Exists(picture)) saved++;
+                            if (File.Exists(picture))
+                            {
+                                saved++;
+                                var held = string.IsNullOrEmpty(input.Held) ? "nothing" : input.Held;
+                                log.Add($"{name}  {played:0.00} s  holding {held}");
+                            }
                         }
                         else
                         {
                             DrawCameras(unseen, false);
                         }
-                        frames++;
+                        frame++;
                         yield return null;
                     }
                 }
@@ -114,8 +137,9 @@ namespace Anticrunch.Checks
                     Time.captureDeltaTime = 0f;
                 }
             }
-            Debug.Log($"ANTICRUNCH capture: {saved} of {Shots} pictures saved");
+            Debug.Log($"ANTICRUNCH capture: {saved} of {count} pictures saved");
             if (saved == 0) Assert.Fail("Every picture was one flat colour: the scene did not draw.");
+            if (frames) File.WriteAllText(logFile, string.Join("\n", log) + "\n");
         }
 
         private static Wanted Read(string path)

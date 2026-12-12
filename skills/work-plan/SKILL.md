@@ -2,7 +2,7 @@
 name: work-plan
 description: Plan a whole Unity game as work items, each one session can build and one reviewer can judge, core loop first on PH_ placeholders, in .anticrunch/work/items.json. Use when an Anticrunch pipeline's plan step starts or runs again for a change, or to break a game into buildable tasks.
 metadata:
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Work plan
@@ -43,8 +43,9 @@ what the first run will tell.
 - `design/GAME.md`: "The game as agreed" and "Current MVP scope". "In" and "Cut, and why" are
   the contract. With no agreed scope, stop and say so: do not invent one.
 - The Index table of `design/decisions.md`; open an entry only when its title touches the plan.
-- `design/art-bible.md`, if it is there and locked. Without it the plan is on `PH_`
-  placeholders, which is what this pipeline builds.
+- `design/art-bible.md`, if it is there. After a look step it holds five candidates and is
+  not locked yet: you lock it first (step 2). Without a bible there is no look, and the whole
+  plan is on `PH_` placeholders.
 - The kinds your brief lists (`kinds:` under "Inputs"). An item of any other kind fails the
   whole file. With no `art` or `audio` kind, plan no art and no sound, and say so.
 - `.anticrunch/work/items.json`, if it is there: then this is a change, not the first plan.
@@ -57,42 +58,50 @@ the scope gate have settled the game.
 1. **Record the scope answer.** If the answer to "Is this the game to build?" is in your
    context and not yet recorded, record it first with `design-decision-log`: the scope entry
    becomes `APPROVED`, by the user.
-2. **Check the project.** With no `ProjectSettings/ProjectVersion.txt`, stop and say so: the
+2. **Record the look.** When the look step ran before you, the user was shown five pictures
+   and asked "Which look?". Their answer, a letter, is in your context, and
+   `design/art-bible.md` is still 🔴: the session that made the pictures ended before the user
+   chose. Write the choice down, before you plan, by
+   [Record the look first](references/items.md#record-the-look-first). With no bible, skip
+   this step.
+3. **Check the project.** With no `ProjectSettings/ProjectVersion.txt`, stop and say so: the
    project is made by Anticrunch's New game, with the Editor version of
    `PACK/references/unity-versions.md`. `Packages/manifest.json` must hold the Test Framework
    (`com.unity.test-framework`, in every Unity 6 template) and the Input System
    (`com.unity.inputsystem`); add a missing one at the version that file pins.
-3. **Copy Anticrunch's checks into the game.** They sit beside this file in
-   `unity/Anticrunch/`: a play check and a capture (Play Mode tests), an export check and an
-   items check (Edit Mode tests), with their two assembly definitions. Copy the folder into the
+4. **Copy Anticrunch's checks into the game.** They sit beside this file in
+   `unity/Anticrunch/`: a play check and a capture (Play Mode tests), an export check, an
+   items check, a turnaround cut, and the art tools (the sprite, sound and model fits and
+   checks; Edit Mode tests), with their two assembly definitions. Copy the folder into the
    game as `Assets/Anticrunch/` with your file tools, file by file, the same names in the same
    two subfolders (`Checks/`, `Editor/`), word for word: read each file beside this skill and
    write it into the game. A shell `cp` would stop the run on an approval card. Copy it whole
    again when it is there already; never edit it in the game. Unity writes the `.meta` files.
    What each check does: [Anticrunch's checks](references/checks.md).
-4. **Cut the game into items**, by [Cutting the game into items](references/items.md): one
+5. **Cut the game into items**, by [Cutting the game into items](references/items.md): one
    item is one system, one screen, one level, one enemy, three to six acceptance lines a
    person checks from three pictures and a twenty-second run; 15 to 40 items, 80 at most.
    Milestone `core-loop` first (the project setup with the first scene and every input action
    by name, then the player, the main verb, one opponent, win and lose, an integration item),
-   then `levels`, then `finish`. Every item leaves the game running.
-5. **Write the file and check it.** Write `.anticrunch/work/items.json` as
+   then `levels`, then `look-and-sound` when your brief lists the kinds `art` and `audio`
+   (art only when the bible has a look), then `finish`. Every item leaves the game running.
+6. **Write the file and check it.** Write `.anticrunch/work/items.json` as
    `{ "items": [ ... ] }`, in build order, then run the items check with the kinds from your
    brief:
 
    ```bash
-   unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level
+   unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level,art,audio
    ```
 
    Exit 0: the file can be built. Exit 8: every problem at once, in the failure message and in
    `Logs/anticrunch-items.xml`; fix and run again. Exit 6 (no licence, the project open in an
    Editor): read the file against the table in the items reference yourself, and say in your
    reply that the check did not run. Never close the user's Editor.
-6. **Read the list once more as its reviewer would**: every line under "In" has an item,
+7. **Read the list once more as its reviewer would**: every line under "In" has an item,
    nothing under "Cut" is planned, the game can be played after the last `core-loop` item,
    each milestone ends in an integration item, and a builder who reads one item knows which
    files to touch.
-7. **Hand over.** With `design-update-state`: under Status, the items per milestone; under
+8. **Hand over.** With `design-update-state`: under Status, the items per milestone; under
    Next, that the build step builds them in order. Add a row for
    `.anticrunch/work/items.json` to `design/INDEX.md`. End your reply with the milestones and
    their item titles, so the user can read the plan in the chat.
@@ -100,7 +109,7 @@ the scope gate have settled the game.
 ## Unity CLI commands used
 
 ```bash
-unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level
+unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level,art,audio
 unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml   # every item's check; Anticrunch runs it
 unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-capture.xml -- -anticrunchItem ITEM-ID   # Anticrunch runs it
 ```
@@ -123,6 +132,8 @@ verdict, `14` timeout.
 ## Done checklist
 
 - [ ] The scope answer is recorded, when it was in the context.
+- [ ] After a look step: the chosen look is in `design/art-bible.md`, which is 🟢 locked, and in
+      `design/decisions.md`.
 - [ ] `Assets/Anticrunch/` in the game is a word-for-word copy of `unity/Anticrunch/`.
 - [ ] `.anticrunch/work/items.json` holds the whole MVP in build order, `core-loop` first on
       `PH_` placeholders, and nothing that `GAME.md` cut.
@@ -139,6 +150,10 @@ verdict, `14` timeout.
 - Acceptance lines about taste ("the jump feels good"). Whether the game is fun is the user's
   to say, at the gate.
 - Art or sound in the core loop, or in a pipeline whose kinds have none.
+- A style described in an art item. The builder takes the style prompt from the bible, and a
+  second description of the look is a second look.
+- Chaining every art item on the one before: one that is set aside then takes all the others
+  with it. An art item names the item that made its placeholder, and nothing else.
 - An item that leaves the game broken "until the next item".
 - A title screen that starts the game on a key other than Enter or Space: the play check
   presses those two to get past it.

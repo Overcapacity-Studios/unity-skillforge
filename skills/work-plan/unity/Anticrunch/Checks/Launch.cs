@@ -11,9 +11,13 @@ using UnityEngine.SceneManagement;
 
 namespace Anticrunch.Checks
 {
-    /// <summary>What the Unity CLI forwarded after <c>--</c>: <c>-anticrunchScene</c>, <c>-anticrunchItem</c>.</summary>
+    /// <summary>What the Unity CLI forwarded after <c>--</c>: <c>-anticrunchScene</c>, <c>-anticrunchItem</c>, <c>-anticrunchFrames</c>.</summary>
     public static class Args
     {
+        /// <summary>True when the flag was given, with or without a value after it.</summary>
+        public static bool Has(string name) =>
+            Environment.GetCommandLineArgs().Any(arg => string.Equals(arg, name, StringComparison.OrdinalIgnoreCase));
+
         public static string Value(string name)
         {
             var args = Environment.GetCommandLineArgs();
