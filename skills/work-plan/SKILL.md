@@ -43,6 +43,7 @@ what the first run will tell.
 - `design/GAME.md`: "The game as agreed" and "Current MVP scope". "In" and "Cut, and why" are
   the contract. With no agreed scope, stop and say so: do not invent one.
 - The Index table of `design/decisions.md`; open an entry only when its title touches the plan.
+- `design/CONTRACT.json`: the scope as data, with the ids your items name.
 - `design/art-bible.md`, if it is there. After a look step it holds five candidates and is
   not locked yet: you lock it first (step 2). Without a bible there is no look, and the whole
   plan is on `PH_` placeholders.
@@ -61,7 +62,7 @@ the scope gate have settled the game.
 2. **Record the look.** When the look step ran before you, the user was shown five pictures
    and asked "Which look?". Their answer, a letter, is in your context, and
    `design/art-bible.md` is still 🔴: the session that made the pictures ended before the user
-   chose. Write the choice down, before you plan, by
+   chose. Write the choice down, before you plan, and the Look Spec (`design/LOOK.json`), by
    [Record the look first](references/items.md#record-the-look-first). With no bible, skip
    this step.
 3. **Check the project.** With no `ProjectSettings/ProjectVersion.txt`, stop and say so: the
@@ -84,7 +85,9 @@ the scope gate have settled the game.
    Milestone `core-loop` first (the project setup with the first scene and every input action
    by name, then the player, the main verb, one opponent, win and lose, an integration item),
    then `levels`, then `look-and-sound` when your brief lists the kinds `art` and `audio`
-   (art only when the bible has a look), then `finish`. Every item leaves the game running.
+   (art only when the bible has a look), then `finish`. Every item leaves the game running and
+   names what it makes (`reqs`, `look`, `assets`): every must-have of `design/CONTRACT.json` and
+   every entry of `design/LOOK.json` has an item, or Anticrunch sends the plan back.
 6. **Write the file and check it.** Write `.anticrunch/work/items.json` as
    `{ "items": [ ... ] }`, in build order, then run the items check with the kinds from your
    brief:
@@ -126,6 +129,7 @@ verdict, `14` timeout.
 | Planning a change after the build | [references/change.md](references/change.md) |
 | What each of Anticrunch's checks does, and how it is run | [references/checks.md](references/checks.md) |
 | The checks themselves, to copy | `unity/Anticrunch/` beside this file |
+| What the approved look is, entry by entry | `design/LOOK.json` (form: `assets-art-style-lock`, `references/look-spec.md`) |
 | Editor and package versions | `PACK/references/unity-versions.md` |
 | Where scenes, scripts and input actions live | `PACK/rules/folder-conventions.md` |
 
@@ -137,6 +141,8 @@ verdict, `14` timeout.
 - [ ] `Assets/Anticrunch/` in the game is a word-for-word copy of `unity/Anticrunch/`.
 - [ ] `.anticrunch/work/items.json` holds the whole MVP in build order, `core-loop` first on
       `PH_` placeholders, and nothing that `GAME.md` cut.
+- [ ] Every must-have of the contract and every entry of `design/LOOK.json` is named by the item that
+      makes it, and every art and audio item lists its `assets`.
 - [ ] The first item puts the first scene at index 0 of the scene list and names every input
       action; later items use those names.
 - [ ] The items check passed, or the reply says it could not run and why.

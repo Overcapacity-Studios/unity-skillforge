@@ -56,6 +56,10 @@ Anticrunch builds only items it has not seen:
 - Several changes in one request are several items, each with acceptance lines of its own.
   End with an integration item when they touch each other.
 - Give the new items a milestone of their own, named for the request (`change-higher-jump`).
+- Name what each makes ([items](items.md#what-an-item-makes)). Your brief lists what is still to be
+  made because its item was skipped or set aside: plan that too, in a new item. A change of how
+  something looks changes the `spec` of its entry in `design/LOOK.json`, which keeps its id, and gets
+  an item that names it.
 - Every new item leaves the game running and able to be won and lost, as every item does.
 
 Check the file again with the items check. Your reply lists the new items by title, what you
