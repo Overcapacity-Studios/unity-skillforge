@@ -64,6 +64,9 @@ redirect the energy at the loop.
    that is not in, one line each, with the reason and what would bring it back. An empty Cut
    on a description of any ambition means the cut was not made. The example:
    [writing it down](references/complete-mvp.md#writing-it-down).
+   When the task has a section "The contract", write the same scope there too, as the JSON
+   file it names: every line of "In" as requirements, what this pipeline does not deliver
+   included, and `exclusions` left alone. See [the contract](references/contract.md).
 4. **Record it** with `design-decision-log` as "The MVP scope", status `PROPOSED`; the session
    given the gate's answer records the approval. Then `design-update-state`: Next is the look.
    See [recording it](references/complete-mvp.md#recording-it).
@@ -100,6 +103,7 @@ None. This skill writes design documents and does not touch the Unity Editor.
 | Technical decisions | `design/tech-decisions.md` |
 | Playtest evidence | `design/prototype-*.md` (named in `INDEX.md`) |
 | The six floors, the example, the recording | [references/complete-mvp.md](references/complete-mvp.md) |
+| The scope as a contract, when the task asks for one | [references/contract.md](references/contract.md) |
 | The verdicts | [references/triage.md](references/triage.md) |
 | Infrastructure, and human calls | [references/infrastructure.md](references/infrastructure.md) |
 | Where a decision is written | the `design-decision-log` skill |
@@ -111,6 +115,8 @@ None. This skill writes design documents and does not touch the Unity Editor.
 - [ ] In a scope step, "In" covers all six floors and nothing more than was asked.
 - [ ] "Cut, and why" lists everything mentioned that is not in, with a reason and what brings
       it back.
+- [ ] When the task asks for a contract, it says the same game as "In", with every must-have
+      the pipeline does not deliver still in it and named in the reply.
 - [ ] A feature the user named and that was cut has a reason said to them.
 - [ ] The scope is a `PROPOSED` entry in `design/decisions.md`, not `APPROVED`.
 - [ ] Every other feature has exactly one verdict, recorded where the triage table says.
@@ -124,6 +130,9 @@ None. This skill writes design documents and does not touch the Unity Editor.
   screen.
 - An empty "Cut" list on an ambitious description.
 - Cutting a feature the user named without telling them why.
+- Dropping a must-have from the contract, or calling it nice to have, because the pipeline
+  does not deliver it: that is the user's call, at the gate.
+- Numbering the requirements of a contract again on a revision.
 - Counting a new enemy as code only, and missing the model, animations, sounds and balance.
 - Absorbing ten small "while we're at it"s without flagging that the MVP grew.
 - Letting a dedicated server, a database or a config service in before the game is fun.
