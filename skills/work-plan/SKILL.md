@@ -2,7 +2,7 @@
 name: work-plan
 description: Plan a whole Unity game as work items, each one session can build and one reviewer can judge, core loop first on PH_ placeholders, in .anticrunch/work/items.json. Use when an Anticrunch pipeline's plan step starts or runs again for a change, or to break a game into buildable tasks.
 metadata:
-  version: 0.2.0
+  version: 0.3.0
 ---
 
 # Work plan
@@ -71,9 +71,10 @@ the scope gate have settled the game.
    (`com.unity.test-framework`, in every Unity 6 template) and the Input System
    (`com.unity.inputsystem`); add a missing one at the version that file pins.
 4. **Copy Anticrunch's checks into the game.** They sit beside this file in
-   `unity/Anticrunch/`: a play check and a capture (Play Mode tests), an export check, an
-   items check, a turnaround cut, and the art tools (the sprite, sound and model fits and
-   checks; Edit Mode tests), with their two assembly definitions. Copy the folder into the
+   `unity/Anticrunch/`: a play check, a capture, the states check and the beauty pictures (Play
+   Mode tests), an export check, an items check, the placeholder audit, a turnaround cut, and the
+   art tools (the sprite, sound and model fits and checks; Edit Mode tests), with their two
+   assembly definitions. Copy the folder into the
    game as `Assets/Anticrunch/` with your file tools, file by file, the same names in the same
    two subfolders (`Checks/`, `Editor/`), word for word: read each file beside this skill and
    write it into the game. A shell `cp` would stop the run on an approval card. Copy it whole
@@ -84,8 +85,9 @@ the scope gate have settled the game.
    person checks from three pictures and a twenty-second run; 15 to 40 items, 80 at most.
    Milestone `core-loop` first (the project setup with the first scene and every input action
    by name, then the player, the main verb, one opponent, win and lose, an integration item),
-   then `levels`, then `look-and-sound` when your brief lists the kinds `art` and `audio`
-   (art only when the bible has a look), then `finish`. Every item leaves the game running and
+   then `levels` (each screen and the HUD a `ui` item when your brief lists that kind), then
+   `look-and-sound` when your brief lists the kinds `art` and `audio` (art only when the bible
+   has a look), then `finish`. Every item leaves the game running and
    names what it makes (`reqs`, `look`, `assets`): every must-have of `design/CONTRACT.json` and
    every entry of `design/LOOK.json` has an item, or Anticrunch sends the plan back.
 6. **Write the file and check it.** Write `.anticrunch/work/items.json` as
@@ -93,7 +95,7 @@ the scope gate have settled the game.
    brief:
 
    ```bash
-   unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level,art,audio
+   unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level,ui,art,audio
    ```
 
    Exit 0: the file can be built. Exit 8: every problem at once, in the failure message and in
@@ -112,7 +114,7 @@ the scope gate have settled the game.
 ## Unity CLI commands used
 
 ```bash
-unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level,art,audio
+unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level,ui,art,audio
 unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml   # every item's check; Anticrunch runs it
 unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-capture.xml -- -anticrunchItem ITEM-ID   # Anticrunch runs it
 ```

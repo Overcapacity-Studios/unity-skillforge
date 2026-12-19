@@ -1,0 +1,10 @@
+.root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.screen { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(8, 12, 18, 0.6); display: none; }
+.panel { background-color: rgb(40, 51, 64); padding: 32px 48px; min-width: 640px; align-items: center; }
+.heading { font-size: 64px; color: rgb(242, 232, 213); -unity-font-style: bold; margin-bottom: 24px; }
+.hint { font-size: 28px; color: rgb(242, 232, 213); margin-top: 16px; }
+.choice { font-size: 32px; color: rgb(242, 232, 213); background-color: rgb(24, 31, 40); border-width: 0; padding: 8px 32px; margin: 8px; }
+.setting { width: 520px; margin: 16px; }
+.setting .unity-label { font-size: 28px; color: rgb(242, 232, 213); min-width: 160px; }
+.hud { position: absolute; left: 40px; top: 30px; display: none; background-color: rgb(24, 31, 40); padding: 8px 16px; }
+.readout { font-size: 36px; color: rgb(242, 232, 213); }

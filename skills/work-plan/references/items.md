@@ -36,8 +36,10 @@ planned before this, and nothing in it waits for art.
 
 **Milestone 2, `levels`: all of the game.** Each level is an item of its own, a scene of its
 own added to the scene list. So is each further enemy or hazard, the progression between
-levels, and each screen: title, pause, game over, win. The HUD is an item. Putting a thing into
+levels, and each screen: title, pause, settings, game over, win. The HUD is an item. Putting a thing into
 the levels it appears in is its own item when the thing and the levels are built apart.
+When your brief lists the kind `ui`, every screen and the HUD is a `ui` item, as
+[Screens and the HUD](#screens-and-the-hud) says; otherwise they are `code` items.
 
 **Milestone 3, `finish`:** what makes it a whole: the full run from the title screen through
 every level to the end screen as one integration item, then the game's own rough edges (a
@@ -154,6 +156,19 @@ Change nothing else in the bible. If it is 🔴 with candidates and there is no 
 look?" in your context, say so in your reply, write the recommended candidate's prompts in as
 above, leave the status 🔴, and plan the art items anyway: their builders stop at the gate of
 `assets-gen-2d-sprite` until the user has chosen.
+
+## Screens and the HUD
+
+With the kind `ui`, each screen the contract lists (`STATE-title`, `STATE-pause`,
+`STATE-settings`, `STATE-fail`, `STATE-win`; `STATE-retry` is the lose screen's way back to play)
+and the HUD is a `ui` item, named by those ids in its `reqs`. Its builder follows `core-ui-toolkit`
+in an Anticrunch run (`references/anticrunch-ui.md`): a UI Toolkit document whose root element has
+the state's name (`pause-screen`), never IMGUI, held to the Look Spec's `LOOK-UI-style`, and the
+steps that reach it added to the play-through `Assets/_Project/States/playthrough.json`. Say both
+in its acceptance lines. The first `ui` item writes that file; the code item that makes the game
+lost or won adds a static method the play-through can call to lose or win on cue. Anticrunch
+photographs each `ui` item at 1920 x 1080 and 1280 x 720 for `ui-review`, and once the build has
+ended plays the whole flow (title, play, pause, settings, lose, retry, win) in its states check.
 
 ## Art and sound items
 

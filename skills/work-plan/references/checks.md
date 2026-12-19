@@ -43,6 +43,19 @@ What each one does, and how it is run (from the project folder):
 
   Each is run as the others are, with its flags after `--`; the flags are at the top of
   `SpriteArt.cs`, `SoundArt.cs` and `ModelArt.cs`.
+- **The states check** (`States.cs`, with its judge `StatesJudge.cs`), the **beauty pictures**
+  (`Beauty.cs`) and the **placeholder audit** (`Editor/Placeholders.cs`) are the build's final checks
+  in a Polished MVP; Anticrunch runs them, with the commands at the top of each file. The states check
+  plays the game's play-through (`Assets/_Project/States/playthrough.json`, which the `ui` items
+  write) in two Editors, at 1920 x 1080 and 1280 x 720, and holds it to the screens of the contract
+  in their order, their texts' sizes and contrast, the keys and the settings being kept; the capture
+  of a `ui` item plays the same play-through at both sizes for `ui-review`. The beauty pictures
+  photograph every scene of the build's list from three to five views and once with the interface,
+  and every screen. The audit finds `PH_` objects, what the scenes use from
+  `Assets/_Project/Prototype/` or named `PH_`, and Unity's own shapes and sprites with no picture of
+  the game's; `design/allowed-placeholders.txt` (an id, " — ", the reason) lets one stand, and only
+  you write it. You plan no item for these checks: they are why every screen is a `ui` item and why
+  placeholders are named `PH_`.
 - **The items check** is the plan step's own, run on its items file (the skill's step 6).
 - **The export check** is for the export step, after the build (`unity-game-export`). You plan no
   item for the export.

@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+# The states check, the beauty pictures, the ui capture and the placeholder
+# audit of work-plan's Unity checks, run on the fixture game beside this file
+# with a real Unity Editor. See README.md. From Git Bash:
+#
+#   bash skills/work-plan/tests/states/run.sh <a folder> [variant ...]
+#
+# It needs the Unity CLI (`unity`) and a Unity licence; it spends nothing.
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+skill="$(cd "$here/../.." && pwd)"
+repos="$(cd "$skill/../../.." && pwd)"
+root="${1:?a folder to work in}"
+shift
+mkdir -p "$root"
+root="$(cd "$root" && pwd)"
+project="$root/stfixture"
+variants=("$@")
+[ ${#variants[@]} -eq 0 ] && variants=(judge full no-pause no-save no-gamepad low-contrast imgui audit captures)
+failed=0
+say() { echo "run.sh: $*"; }
+bad() { say "FAILED: $*"; failed=1; }
+
+if [ ! -f "$project/ProjectSettings/ProjectVersion.txt" ]; then
+  say "making the project (a few minutes)"
+  unity projects create stfixture --output-dir "$root" --template 2d --editor-version 6000.3.29f1 --no-cloud --non-interactive >"$root/create.log" 2>&1 || { bad "unity projects create: see $root/create.log"; exit 1; }
+fi
+cd "$project" || exit 1
+
+# The checks, word for word, as the plan step copies them; the fixture game; the judge's tests.
+rm -rf Assets/Anticrunch Assets/Fixture Assets/AnticrunchTests
+mkdir -p Assets/Anticrunch Assets/Fixture Assets/AnticrunchTests Assets/_Project/States fixture
+cp -r "$skill/unity/Anticrunch/." Assets/Anticrunch/
+cp -r "$here/Fixture/." Assets/Fixture/
+rm -f Assets/Fixture/*.in
+cp "$skill/tests/judge/"* Assets/AnticrunchTests/
+cp "$here/playthrough.json" Assets/_Project/States/playthrough.json
+echo full > fixture/variant.txt
+
+build() {
+  unity run . --no-tail --log-file "Logs/fixture-$1.log" -- -executeMethod StFixture.FixtureSetup.Build -fixtureArt "$1" >/dev/null 2>&1 \
+    || bad "the fixture's scene ($1) was not built: see $project/Logs/fixture-$1.log"
+}
+
+# The states check's command, word for word as Unity's game-mvp has it.
+states() {
+  unity test . --mode PlayMode --filter Anticrunch.Checks.States --output Logs/anticrunch-states-1080.xml -- -anticrunchStates 1080 && unity test . --mode PlayMode --filter Anticrunch.Checks.States --output Logs/anticrunch-states-720.xml -- -anticrunchStates 720 || exit 10
+}
+
+# The ids of a report, sorted, and its error if it has one.
+ids() {
+  python - "$1" <<'EOF'
+import json, sys
+report = json.load(open(sys.argv[1], encoding="utf-8"))
+if report.get("error"):
+    print("error: " + report["error"])
+for finding in sorted(report.get("findings", []), key=lambda f: f["id"]):
+    print(finding["id"])
+EOF
+}
+
+compare() {
+  local name="$1" code="$2" report="$3"
+  local got="$root/pictures/$name/got.txt"
+  mkdir -p "$root/pictures/$name"
+  { echo "exit $code"; [ -f "$report" ] && ids "$report" || echo "no report"; } | tr -d '\r' >"$got"
+  if diff -u "$here/expected/$name.txt" "$got" >"$root/pictures/$name/diff.txt"; then
+    say "$name: as expected ($(head -1 "$got"))"
+  else
+    bad "$name: not as expected:"; cat "$root/pictures/$name/diff.txt"
+  fi
+}
+
+restore() {
+  echo full > fixture/variant.txt
+  cp "$here/playthrough.json" Assets/_Project/States/playthrough.json
+  rm -f Assets/Fixture/ImguiHud.cs Assets/Fixture/ImguiHud.cs.meta
+}
+
+built=""
+for variant in "${variants[@]}"; do
+  case "$variant" in
+    judge)
+      unity test . --mode EditMode --filter AnticrunchTests --output Logs/judge.xml >/dev/null 2>&1
+      code=$?
+      result=$(grep -o 'testcasecount="[0-9]*" result="[A-Za-z()]*" total="[0-9]*" passed="[0-9]*" failed="[0-9]*"' Logs/judge.xml | head -1)
+      [ $code -eq 0 ] && say "judge: the judge's tests passed ($result)" || { bad "judge: the judge's tests failed ($result), see $project/Logs/judge.xml"; grep -o 'fullname="[^"]*" [^>]*result="Failed"' Logs/judge.xml | head -20; }
+      ;;
+    full|no-pause|no-save|no-gamepad|low-contrast|imgui)
+      [ "$built" = finished ] || { build finished; built=finished; }
+      restore
+      echo "$variant" > fixture/variant.txt
+      [ "$variant" = no-pause ] && cp "$here/playthrough-no-pause.json" Assets/_Project/States/playthrough.json
+      [ "$variant" = imgui ] && cp "$here/Fixture/ImguiHud.cs.in" Assets/Fixture/ImguiHud.cs
+      ( states ) >"$root/states-$variant.log" 2>&1
+      code=$?
+      compare "$variant" "$code" .anticrunch/work/final/states.json
+      rm -rf "$root/pictures/$variant/states"
+      [ -d .anticrunch/work/final/states ] && cp -r .anticrunch/work/final/states "$root/pictures/$variant/states"
+      [ -f .anticrunch/work/final/states.json ] && cp .anticrunch/work/final/states.json "$root/pictures/$variant/"
+      restore
+      ;;
+    audit)
+      mkdir -p art-source/generated/player .anticrunch
+      printf 'not a picture\n' > art-source/generated/player/player.png
+      cp "$here/assets.json" .anticrunch/assets.json
+      for art in placeholder finished; do
+        build "$art"; built="$art"
+        ( unity test . --mode EditMode --filter Anticrunch.Checks.Placeholders --output Logs/anticrunch-audit.xml -- -anticrunchAudit || exit 10 ) >"$root/audit-$art.log" 2>&1
+        code=$?
+        compare "audit-$art" "$code" .anticrunch/work/audit/placeholders.json
+        cp .anticrunch/work/audit/placeholders.json "$root/pictures/audit-$art/" 2>/dev/null
+        python - .anticrunch/work/audit/placeholders.json "$art" <<'EOF' || bad "audit-$art: what it saw of the assets is not as expected"
+import json, sys
+seen = {a["id"]: a for a in json.load(open(sys.argv[1], encoding="utf-8")).get("assets", [])}
+want = {"player": {"id": "player", "importStatus": "imported", "placeholder": sys.argv[2] == "placeholder"},
+        "theme": {"id": "theme", "importStatus": "missing"}}
+if seen != want:
+    print("run.sh: assets seen %s, wanted %s" % (seen, want)); sys.exit(1)
+print("run.sh: audit-%s: the assets seen as expected" % sys.argv[2])
+EOF
+      done
+      ;;
+    captures)
+      [ "$built" = finished ] || { build finished; built=finished; }
+      restore
+      unity test . --mode PlayMode --filter Anticrunch.Checks.Beauty --output Logs/anticrunch-beauty.xml -- -anticrunchItem final-build-1-look >"$root/beauty.log" 2>&1 \
+        || bad "the beauty capture failed: see $project/Logs/anticrunch-beauty.xml"
+      unity test . --mode PlayMode --filter Anticrunch.Checks.States --output Logs/anticrunch-ui.xml -- -anticrunchItem screens -anticrunchUi >"$root/ui.log" 2>&1 \
+        || bad "the ui capture failed: see $project/Logs/anticrunch-ui.xml"
+      rm -rf "$root/pictures/capture-beauty" "$root/pictures/capture-ui"
+      mkdir -p "$root/pictures"
+      cp -r .anticrunch/work/final-build-1-look "$root/pictures/capture-beauty" 2>/dev/null
+      cp -r .anticrunch/work/screens "$root/pictures/capture-ui" 2>/dev/null
+      # The beauty pictures held to the rule Unreal's are: unreal-agent-skills' own checker, when it is beside this repo.
+      checker="$repos/unreal-agent-skills/skills/unreal-project-setup/tests/placeholders/beauty_check.py"
+      if [ -f "$checker" ]; then
+        python "$checker" .anticrunch/work/final-build-1-look 0 || bad "beauty_check.py refused the beauty pictures"
+      else
+        say "beauty: $checker is not there; the pictures were not checked"
+      fi
+      for state in title play pause settings fail win; do
+        [ -f ".anticrunch/work/final-build-1-look/screens/$state.png" ] || bad "beauty: no screens/$state.png"
+        for size in 1080 720; do
+          [ -f ".anticrunch/work/screens/ui-$size/screens/$state.png" ] || bad "ui: no ui-$size/screens/$state.png"
+        done
+      done
+      for size in 1080 720; do
+        [ -f ".anticrunch/work/screens/ui-$size/measure.json" ] || bad "ui: no ui-$size/measure.json"
+        grep -q '"problems": \[\]' ".anticrunch/work/screens/ui-$size/measure.json" || bad "ui: measure.json at $size lists problems"
+      done
+      say "captures: $(ls .anticrunch/work/final-build-1-look/beauty/*.png 2>/dev/null | wc -l) views, $(ls .anticrunch/work/final-build-1-look/hud/*.png 2>/dev/null | wc -l) HUD pictures, $(ls .anticrunch/work/final-build-1-look/screens/*.png 2>/dev/null | wc -l) screens"
+      ;;
+    *) bad "no variant $variant" ;;
+  esac
+done
+[ $failed -eq 0 ] && say ok || say FAILED
+exit $failed

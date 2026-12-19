@@ -41,23 +41,26 @@
 # older Anticrunch refuses the file.
 #
 # It takes its sound skills from art-agent-skills, which must be installed
-# beside this repo, and they need ffmpeg.
+# beside this repo, and they need ffmpeg; and the reviewers of the finished
+# game and of its screens (scene-review, ui-review) from game-agent-skills.
 
 # What the game is to be is agreed as a contract (`contract:`), and `delivers`
 # says what this pipeline can make of one: what a step or a kind below makes
 # and a check or a reviewer sees. Not here: 3D art and rigged
 # characters, which no kind below makes, and `save`, which nothing checks.
 # A must-have that is not in `delivers` is listed at the scope gate, and left
-# out only when the user says so. `tiers` is prototype alone until this file
-# has the checks a Polished MVP is held to. These keys need Anticrunch 0.2.0.
+# out only when the user says so. `tiers` offers a Polished MVP (the default)
+# as well as a prototype: the build has the placeholder audit and the final
+# checks that one is held to (polished-mvp plan, phase 15). These keys need
+# Anticrunch 0.2.0.
 app: 0.2.0
 id: game-mvp
 name: Unity game MVP
 engine: unity
 delivers: [code, level, art-2d, sfx, music, ui]
-tiers: [prototype]
+tiers: [prototype, polished-mvp]
 tools: [unity, ffmpeg, image, sound, music]
-requires: [art-agent-skills]
+requires: [game-agent-skills, art-agent-skills]
 
 state:
   # Inlined into every session: the two files every skill of this pack reads first.
@@ -149,9 +152,9 @@ steps:
       contract: design/CONTRACT.json is what was agreed. Cover every must-have of its requirements, and plan nothing that is under its exclusions, whatever the other files still say
       spec: then write the approved look as the Look Spec, design/LOOK.json, one entry for everything the player sees (the same section of the skill), and change it only when a change asks for another look
       links: every item names what it makes, as the section "What each item makes" of the task says. Anticrunch refuses a plan that leaves a must-have or an entry of the look without an item
-      kinds: code (rules, systems, the player, enemies, screens, HUD), level (a level or a scene of play, laid out and playable), art (generated pictures put into the game in place of a placeholder), audio (generated sound effects and music, put into the game)
+      kinds: code (rules, systems, the player, enemies), level (a level or a scene of play, laid out and playable), ui (each screen the contract lists and the HUD, UI Toolkit documents held to the style sheet LOOK-UI-style, each extending the play-through Assets/_Project/States/playthrough.json, as core-ui-toolkit says in an Anticrunch run), art (generated pictures put into the game in place of a placeholder), audio (generated sound effects and music, put into the game)
       art: plan the core loop on PH_ placeholders, one colour per role. Art and sound items come after it, each naming the placeholder it replaces
-      output: write the items to .anticrunch/work/items.json and check them with the items check, kinds code,level,art,audio
+      output: write the items to .anticrunch/work/items.json and check them with the items check, kinds code,level,ui,art,audio
     done: { file: .anticrunch/work/items.json }
 
   - id: build
@@ -182,6 +185,65 @@ steps:
         skill: unity-game-feel-review
         capture: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-playtest.xml -- -anticrunchItem <item> -anticrunchFrames }
         shows: ['.anticrunch/work/<item>/frames/*.png']
+      # After the playtest's items, and before the gate, the game is checked
+      # for placeholders (Assets/Anticrunch/Editor/Placeholders.cs): in every
+      # scene of the build's list, an object named PH_..., anything a scene uses
+      # from Assets/_Project/Prototype/ or named PH_..., and Unity's own shapes,
+      # default material or built-in sprites with no picture of the game's. Each
+      # kind of thing found is built as an art item (fix-...), reviewed as the
+      # others are, and the audit runs again; still found after two rounds, the
+      # step fails with the list. design/allowed-placeholders.txt lets one stand
+      # with its reason, and the gate shows it. Only the plan step writes it, and
+      # copies the checks: `protects` has Anticrunch send back an item that
+      # changes one, and not trust an audit or a final check while one is
+      # changed. The Unity CLI says 8 of any failed test, so `|| exit 10` gives
+      # Anticrunch the audit's code: 0 clean, 10 with findings, or with the
+      # report's error when it could not audit.
+      audit:
+        command: unity test . --mode EditMode --filter Anticrunch.Checks.Placeholders --output Logs/anticrunch-audit.xml -- -anticrunchAudit || exit 10
+        report: .anticrunch/work/audit/placeholders.json
+        kind: art
+        rounds: 2
+        protects:
+          - design/allowed-placeholders.txt
+          - Assets/Anticrunch/Checks/*.cs
+          - Assets/Anticrunch/Checks/*.asmdef
+          - Assets/Anticrunch/Editor/*.cs
+          - Assets/Anticrunch/Editor/*.asmdef
+      # Last of all, after the audit, two checks. The states check
+      # (Assets/Anticrunch/Checks/States.cs, core-ui-toolkit) plays the game's
+      # play-through twice, at 1920 x 1080 and, in an Editor started again,
+      # at 1280 x 720, and holds it to the screens the contract lists in their
+      # order (title, play, pause, settings, fail, retry, win), to the contrast,
+      # size and place of every text, to the keys (a keyboard key and a gamepad
+      # button for every action, none on two at once, none read directly), to
+      # no IMGUI, and to the settings being kept. What it finds is built as ui
+      # items, one for each subject (a screen, the HUD, the keys). Then the
+      # finished game is photographed: from three to five views of every scene,
+      # once with the interface, and every screen the play-through reaches,
+      # and held entry by entry to the approved look (design/LOOK.json and its
+      # concepts) and to every must-have of the contract, the screens among
+      # them, by a session that built none of it. Every verdict must be present
+      # (Anticrunch's fidelity rule, provisional until it is measured). What is
+      # not becomes items (fix-f...), built and reviewed, then the game is
+      # audited and checked again; still not after two rounds, the run is held
+      # for the user.
+      final:
+        rounds: 2
+        checks:
+          - id: states
+            command: unity test . --mode PlayMode --filter Anticrunch.Checks.States --output Logs/anticrunch-states-1080.xml -- -anticrunchStates 1080 && unity test . --mode PlayMode --filter Anticrunch.Checks.States --output Logs/anticrunch-states-720.xml -- -anticrunchStates 720 || exit 10
+            report: .anticrunch/work/final/states.json
+            kind: ui
+          - id: look
+            skill: game-agent-skills/scene-review
+            capture: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.Beauty --output Logs/anticrunch-beauty.xml -- -anticrunchItem <item> }
+            shows:
+              - '.anticrunch/work/<item>/beauty/*.png'
+              - '.anticrunch/work/<item>/hud/*.png'
+              - '.anticrunch/work/<item>/screens/*.png'
+            judges: [look, needs]
+            kind: art
       kinds:
         # An item is done when the game plays for twenty seconds of game time
         # with scripted input and no exception or error logged. Anticrunch then
@@ -197,6 +259,18 @@ steps:
           done: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml }
           capture: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-capture.xml -- -anticrunchItem <item> }
           shows: ['.anticrunch/work/<item>/shots/*.png']
+        # A screen or the HUD: a UI Toolkit document (core-ui-toolkit), never
+        # IMGUI. Its play check is the one every item has; then the game's
+        # play-through is played at 1920 x 1080 and 1280 x 720, every screen it
+        # reaches photographed with every text's contrast, size and place
+        # measured, and reviewed by ui-review: hierarchy, grid, contrast, the
+        # style sheet of the look, readability at both sizes.
+        ui:
+          skill: core-ui-toolkit
+          done: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml }
+          capture: { command: unity test . --mode PlayMode --filter Anticrunch.Checks.States --output Logs/anticrunch-ui.xml -- -anticrunchItem <item> -anticrunchUi }
+          shows: ['.anticrunch/work/<item>/ui-1080/screens/*.png', '.anticrunch/work/<item>/ui-720/screens/*.png']
+          review: game-agent-skills/ui-review
         # An art item has its pictures made with generate_image, cuts them to
         # the game's sizes with the sprite fit (Assets/Anticrunch/), and puts
         # them into the game in place of a placeholder. So it is checked and

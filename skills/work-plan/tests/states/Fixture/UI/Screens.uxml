@@ -1,0 +1,40 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Screens.uss" />
+    <ui:VisualElement name="root" class="root">
+        <ui:VisualElement name="title-screen" class="screen">
+            <ui:VisualElement class="panel">
+                <ui:Label name="title-heading" text="States Fixture" class="heading" />
+                <ui:Label name="title-hint" text="Enter starts the round" class="hint" />
+                <ui:Button name="title-settings-button" text="Settings" class="choice" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="hud" class="hud">
+            <ui:Label name="time-label" text="Time 3.0" class="readout" />
+        </ui:VisualElement>
+        <ui:VisualElement name="pause-screen" class="screen">
+            <ui:VisualElement class="panel">
+                <ui:Label name="pause-heading" text="Paused" class="heading" />
+                <ui:Button name="settings-button" text="Settings" class="choice" />
+                <ui:Label name="pause-hint" text="Escape returns to the round" class="hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="settings-screen" class="screen">
+            <ui:VisualElement class="panel">
+                <ui:Label name="settings-heading" text="Settings" class="heading" />
+                <ui:Slider name="master-volume" label="Volume" low-value="0" high-value="1" class="setting" />
+                <ui:Button name="back-button" text="Back" class="choice" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="fail-screen" class="screen">
+            <ui:VisualElement class="panel">
+                <ui:Label name="fail-heading" text="Out of time" class="heading" />
+                <ui:Label name="fail-hint" text="Enter tries again" class="hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="win-screen" class="screen">
+            <ui:VisualElement class="panel">
+                <ui:Label name="win-heading" text="You won" class="heading" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

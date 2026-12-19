@@ -2,7 +2,7 @@
 name: core-ui-toolkit
 description: Build a game UI screen with UI Toolkit - UXML layout, USS styling, and a screen stack driven by this project's architecture. Use for menus, HUD, settings and pause screens. Defer to Unity's own ui skill for framework choice and deep UI Toolkit questions.
 metadata:
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # UI Toolkit screens
@@ -16,6 +16,10 @@ plugin's root directory (plugin install), or `skills/unity-skillforge-pack/` in 
 - Adding a menu, HUD, settings panel or pause screen.
 - Replacing an ad-hoc uGUI screen with the project's screen stack.
 - Fixing input leaking to gameplay while a screen is open.
+- An Anticrunch `ui` item (a title, pause, settings, lose or win screen, or the HUD): UI Toolkit,
+  never IMGUI, and read [Screens and the HUD in an Anticrunch run](references/anticrunch-ui.md)
+  first. It says how the states check knows each screen, the play-through the item extends, the
+  keys, the settings that are kept, and the sizes and contrast the screens are measured by.
 
 ## Prefer the official skill
 
@@ -96,6 +100,7 @@ panel settings through the Editor or `eval_file` so `.meta` files stay consisten
 | Layer rules | `PACK/rules/architecture.md` |
 | UI cost rules | `PACK/rules/performance.md` |
 | Folder layout | `PACK/rules/folder-conventions.md` |
+| An Anticrunch `ui` item: names, play-through, keys, settings, layout | [references/anticrunch-ui.md](references/anticrunch-ui.md) |
 
 ## Done checklist
 
@@ -108,9 +113,13 @@ panel settings through the Editor or `eval_file` so `.meta` files stay consisten
 - [ ] The screen gets its data via a channel or service, not by referencing a feature.
 - [ ] Non-interactive elements do not block picking.
 - [ ] Verified in play mode: gameplay is inert while the screen is open and resumes after.
+- [ ] In an Anticrunch run: the screen's root element has its state's name, the play-through
+      reaches it and comes back, and no `OnGUI` is left in the game.
 
 ## Common mistakes
 
+- Drawing a screen or the HUD with IMGUI (`OnGUI`): it has no layout, no scaling and no style, and
+  Anticrunch's checks cannot read it.
 - Hardcoding colours in a screen's USS, so an art-bible change misses half the UI.
 - Querying elements in `Update`, which allocates and costs every frame.
 - Opening a screen without disabling the `Player` map, so the player keeps moving behind the menu.
