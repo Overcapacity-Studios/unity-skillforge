@@ -24,6 +24,26 @@ plugin's root directory (plugin install), or `skills/unity-skillforge-pack/` in 
 - The character's states, from the mechanic spec. If the behaviour uses a state machine, the
   Animator should mirror it rather than invent its own states.
 
+## From a generated sheet
+
+A sheet made by Anticrunch's `generate_image` (one picture, the frames in a grid; the prompt is
+in `PACK/references/character-motion.md`) is cut, imported and made into a looping clip and an
+Animator Controller in one step, by the sprite clip that `work-plan` copies into the game
+(`Assets/Anticrunch/Editor/SpriteClip.cs`):
+
+```bash
+unity test . --mode EditMode --filter Anticrunch.Checks.SpriteClip --output Logs/anticrunch-clip.xml -- -anticrunchClip art-source/generated/<subject>/walk.png -anticrunchTo Assets/_Project/Art/Animations/<Subject>/<Subject>_Walk.png -anticrunchGrid 4x2 -anticrunchHeight <px> -anticrunchPpu <n> -anticrunchFps 12
+```
+
+It finds each cell's drawing by its alpha, scales every frame by one factor, stands them on
+one line with a bottom-centre pivot, and writes `<Subject>_Walk_0.png` ..., `<Subject>_Walk.anim`
+(looping, at the fps given) and `<Subject>_Walk.controller` (a controller already there keeps
+its other states). It fails, writing nothing, on an empty cell or a drawing that crosses its
+cell's edge, and prints the heights and baselines spread as drawn. `-anticrunchShots <folder>`
+draws each frame for a reviewer. Then go on from step 6 below: the clip's state is driven by
+parameters like any other. Run in Unity 6.3 on the eight-frame walk of phase 10: 8 frames,
+heights spread 16.5 px and baselines 13.0 px as drawn, played by an Animator in Play Mode.
+
 ## Steps
 
 1. Read `design/STATE.md`, `design/INDEX.md`, `design/art-bible.md` → 2D specifications, and the
@@ -88,6 +108,7 @@ Editor script run with `eval_file`. Use fully-qualified names such as
 | No per-frame string allocation | `PACK/rules/performance.md` |
 | State machine template | `PACK/templates/csharp/StateMachine.cs.txt` |
 | Sorting conventions | the `25d-sorting-and-depth` skill |
+| Sheet prompt, sprite or pack | `PACK/references/character-motion.md` |
 
 ## Done checklist
 
