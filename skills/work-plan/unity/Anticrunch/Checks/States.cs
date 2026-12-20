@@ -276,7 +276,8 @@ namespace Anticrunch.Checks
 
         /// <summary>
         /// What is wrong with a play-through's text, or null: a name the check does not know
-        /// ("presss" would otherwise be read as a step that does nothing), or a step that does nothing.
+        /// ("presss" would otherwise be read as a step that does nothing), a step that does nothing,
+        /// or one that does two things (only the first would be done).
         /// </summary>
         public static string PlaythroughProblem(string text, Playthrough play)
         {
@@ -290,8 +291,11 @@ namespace Anticrunch.Checks
             for (var i = 0; i < (play.steps ?? new PlaythroughStep[0]).Length; i++)
             {
                 var step = play.steps[i];
-                var does = new[] { step.press, step.click, step.move, step.call, step.waitFor }.Any(v => !string.IsNullOrEmpty(v)) || step.wait > 0f;
-                if (!does) return $"step {i + 1} of {PlaythroughFile} does nothing: give it press, click, move, call, waitFor, or wait with a number of seconds";
+                var does = new[] { step.press, step.click, step.move, step.call, step.waitFor }.Count(v => !string.IsNullOrEmpty(v)) + (step.wait > 0f ? 1 : 0);
+                if (does == 0) return $"step {i + 1} of {PlaythroughFile} does nothing: give it press, click, move, call, waitFor, or wait with a number of seconds";
+                // A step does one thing: a second would never be done.
+                if (does > 1) return $"step {i + 1} of {PlaythroughFile} does more than one thing: give each of press, click, move, call, waitFor and wait a step of its own";
+                if (step.within > 0f && string.IsNullOrEmpty(step.waitFor)) return $"step {i + 1} of {PlaythroughFile} has within with no waitFor";
             }
             return null;
         }

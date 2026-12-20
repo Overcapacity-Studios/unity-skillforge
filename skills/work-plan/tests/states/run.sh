@@ -28,18 +28,36 @@ fi
 cd "$project" || exit 1
 
 # The checks, word for word, as the plan step copies them; the fixture game; the judge's tests.
-rm -rf Assets/Anticrunch Assets/Fixture Assets/AnticrunchTests
-mkdir -p Assets/Anticrunch Assets/Fixture Assets/AnticrunchTests Assets/_Project/States fixture
-cp -r "$skill/unity/Anticrunch/." Assets/Anticrunch/
-cp -r "$here/Fixture/." Assets/Fixture/
-rm -f Assets/Fixture/*.in
-cp "$skill/tests/judge/"* Assets/AnticrunchTests/
+# Copied over what is there, so that each file keeps its .meta and its id: a script that came back
+# with a new id left a scene built with it, and an Editor that compiled nothing new, without the
+# script. What the source no longer has goes, with its .meta.
+sync() {
+  local from="$1" to="$2"
+  mkdir -p "$to"
+  ( cd "$to" && find . -type f ! -name '*.meta' ) | while read -r file; do
+    [ -e "$from/$file" ] || rm -f "$to/$file" "$to/$file.meta"
+  done
+  cp -r "$from/." "$to/"
+}
+sync "$skill/unity/Anticrunch" Assets/Anticrunch
+sync "$here/Fixture" Assets/Fixture
+rm -f Assets/Fixture/*.in Assets/Fixture/ImguiHud.cs Assets/Fixture/ImguiHud.cs.meta
+sync "$skill/tests/judge" Assets/AnticrunchTests
+mkdir -p Assets/_Project/States fixture
 cp "$here/playthrough.json" Assets/_Project/States/playthrough.json
 echo full > fixture/variant.txt
+# Every script compiled anew by the first Editor: a copied project's compiled scripts may be another's.
+rm -rf Library/ScriptAssemblies
 
 build() {
   unity run . --no-tail --log-file "Logs/fixture-$1.log" -- -executeMethod StFixture.FixtureSetup.Build -fixtureArt "$1" >/dev/null 2>&1 \
     || bad "the fixture's scene ($1) was not built: see $project/Logs/fixture-$1.log"
+  # The scene's game script is StGame.cs, by its id: else every states run would see only play.
+  local id
+  id=$(sed -n 's/^guid: //p' Assets/Fixture/StGame.cs.meta 2>/dev/null)
+  if [ -z "$id" ] || ! grep -q "guid: $id" Assets/Fixture/Main.unity; then
+    bad "the fixture's scene ($1) does not hold StGame.cs (id ${id:-none}): see $project/Logs/fixture-$1.log"
+  fi
 }
 
 # The states check's command, word for word as Unity's game-mvp has it.
@@ -142,6 +160,11 @@ EOF
       else
         say "beauty: $checker is not there; the pictures were not checked"
       fi
+      # The HUD picture of the scene the play-through plays in is the HUD over play.
+      cmp -s .anticrunch/work/final-build-1-look/hud/Main.png .anticrunch/work/final-build-1-look/screens/play.png \
+        || bad "beauty: hud/Main.png is not the HUD over play (screens/play.png)"
+      grep -q "hud/Main.png: the HUD over play" .anticrunch/work/final-build-1-look/beauty/views.txt \
+        || bad "beauty: views.txt does not say where hud/Main.png came from"
       for state in title play pause settings fail win; do
         [ -f ".anticrunch/work/final-build-1-look/screens/$state.png" ] || bad "beauty: no screens/$state.png"
         for size in 1080 720; do

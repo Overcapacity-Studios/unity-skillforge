@@ -291,6 +291,10 @@ namespace AnticrunchTests
             Assert.That(StatesRun.PlaythroughProblem(typo, JsonUtility.FromJson<Playthrough>(typo)), Does.Contain("\"presss\""));
             var idle = "{ \"steps\": [ { \"press\": \"Confirm\" }, { \"wait\": 0 } ] }";
             Assert.That(StatesRun.PlaythroughProblem(idle, JsonUtility.FromJson<Playthrough>(idle)), Does.Contain("step 2"));
+            var both = "{ \"steps\": [ { \"press\": \"x\", \"wait\": 1 } ] }";
+            Assert.That(StatesRun.PlaythroughProblem(both, JsonUtility.FromJson<Playthrough>(both)), Does.Contain("more than one thing"));
+            var within = "{ \"steps\": [ { \"wait\": 1, \"within\": 2 } ] }";
+            Assert.That(StatesRun.PlaythroughProblem(within, JsonUtility.FromJson<Playthrough>(within)), Does.Contain("within with no waitFor"));
         }
 
         [Test]
@@ -561,16 +565,23 @@ namespace AnticrunchTests
             Directory.CreateDirectory(Path.Combine(_project, "Assets", "_Project", "Prototype"));
             File.WriteAllText(Path.Combine(_project, "Assets", "_Project", "Art", "PH_Boat.png"), "x");
             File.WriteAllText(Path.Combine(_project, "Assets", "_Project", "Prototype", "Boat.png"), "x");
+            // The list's own path a placeholder's: a stand-in kept where placeholders are is not the tree.
+            File.WriteAllText(Path.Combine(_project, "Assets", "_Project", "Prototype", "Tree.png"), "x");
+            File.WriteAllText(Path.Combine(_project, "Assets", "_Project", "Art", "PH_Rock.png"), "x");
             File.WriteAllText(Path.Combine(_project, ".anticrunch", "assets.json"),
                 "{\"version\":1,\"assets\":[" +
                 "{\"id\":\"player\",\"path\":\"art-source/player.png\",\"kind\":\"image\",\"source\":\"generated\"}," +
                 "{\"id\":\"boat\",\"path\":\"art-source/boat.png\",\"kind\":\"image\",\"source\":\"generated\"}," +
+                "{\"id\":\"tree\",\"path\":\"Assets/_Project/Prototype/Tree.png\",\"kind\":\"image\",\"source\":\"generated\"}," +
+                "{\"id\":\"rock\",\"path\":\"Assets/_Project/Art/PH_Rock.png\",\"kind\":\"image\",\"source\":\"generated\"}," +
                 "{\"id\":\"theme\",\"path\":\"audio/theme.mp3\",\"kind\":\"music\",\"source\":\"generated\"}," +
                 "{\"id\":\"later\",\"path\":\"audio/later.mp3\",\"kind\":\"music\",\"source\":\"planned\"}," +
                 "{\"id\":\"concept-a\",\"path\":\"design/concepts/a.png\",\"kind\":\"concept\",\"source\":\"generated\"}]}");
             var findings = new List<Placeholders.Finding> { new Placeholders.Finding { id = "PH_Player", subject = "player" } };
             var seen = Placeholders.SeeAssets(_project, findings).ToDictionary(s => s.id);
-            Assert.That(seen.Keys, Is.EquivalentTo(new[] { "player", "boat", "theme" }));
+            Assert.That(seen.Keys, Is.EquivalentTo(new[] { "player", "boat", "theme", "tree", "rock" }));
+            Assert.That(seen["tree"].importStatus, Is.EqualTo("not-imported"));
+            Assert.That(seen["rock"].importStatus, Is.EqualTo("not-imported"));
             Assert.That((seen["player"].importStatus, seen["player"].placeholder), Is.EqualTo(("imported", true)));
             Assert.That(seen["boat"].importStatus, Is.EqualTo("not-imported"));
             Assert.That(seen["theme"].importStatus, Is.EqualTo("missing"));

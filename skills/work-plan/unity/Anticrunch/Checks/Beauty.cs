@@ -101,8 +101,16 @@ namespace Anticrunch.Checks
             {
                 File.Copy(Path.Combine(work, "screens", "play.png"), over, true);
                 log.Add($"hud/{play.scene}.png: the HUD over play, as the play-through reached it");
-                File.WriteAllText(Path.Combine(work, "beauty", "views.txt"), string.Join("\n", log) + "\n");
             }
+            else
+            {
+                // Said, not hidden: the HUD pictures are then each scene a second after it loaded, a title perhaps.
+                var seen = flow.screens.FirstOrDefault(s => s.state == "play");
+                log.Add(seen == null
+                    ? "hud: the play-through never reached play, so each hud/<Scene>.png is the scene a second after it loaded, not the HUD over play"
+                    : $"hud: play showed no element named hud, so hud/{seen.scene}.png is the scene a second after it loaded, not the HUD over play");
+            }
+            File.WriteAllText(Path.Combine(work, "beauty", "views.txt"), string.Join("\n", log) + "\n");
             Debug.Log($"ANTICRUNCH beauty {item}: {scenes.Count} scenes, {flow.screens.Count} screens");
             if (short_.Count > 0) Assert.Fail($"Fewer than {FewestViews} views of {string.Join(", ", short_)}: see beauty/views.txt.");
         }
