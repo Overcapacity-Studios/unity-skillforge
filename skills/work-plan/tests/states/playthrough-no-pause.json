@@ -1,0 +1,21 @@
+{
+    "steps": [
+        { "waitFor": "title", "within": 2 },
+        { "click": "title-settings-button" },
+        { "waitFor": "settings", "within": 2 },
+        { "move": "master-volume" },
+        { "wait": 0.3 },
+        { "click": "back-button" },
+        { "waitFor": "title", "within": 2 },
+        { "press": "Confirm" },
+        { "waitFor": "play", "within": 2 },
+        { "wait": 0.5 },
+        { "press": "Pause" },
+        { "waitFor": "fail", "within": 6 },
+        { "press": "Confirm" },
+        { "waitFor": "play", "within": 2 },
+        { "wait": 0.5 },
+        { "call": "StFixture.StGame.Win" },
+        { "waitFor": "win", "within": 2 }
+    ]
+}

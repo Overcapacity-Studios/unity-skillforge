@@ -204,7 +204,7 @@ namespace Anticrunch.Checks
         }
 
         /// <summary>What is drawn in a cell, as a rectangle of the whole picture; empty when nothing is.</summary>
-        private static RectInt Drawn(Color32[] pixels, int width, RectInt cell)
+        internal static RectInt Drawn(Color32[] pixels, int width, RectInt cell)
         {
             int left = int.MaxValue, right = -1, low = int.MaxValue, high = -1;
             for (var y = cell.yMin; y < cell.yMax; y++)
@@ -226,7 +226,7 @@ namespace Anticrunch.Checks
         /// pixel covers, weighted by alpha so a clear pixel's colour does not
         /// bleed into the edge.
         /// </summary>
-        private static Color32[] Scale(Color32[] pixels, int stride, int fromX, int fromY, int fromW, int fromH, int w, int h)
+        internal static Color32[] Scale(Color32[] pixels, int stride, int fromX, int fromY, int fromW, int fromH, int w, int h)
         {
             var scaled = new Color32[w * h];
             for (var y = 0; y < h; y++)
@@ -262,7 +262,7 @@ namespace Anticrunch.Checks
             return scaled;
         }
 
-        private static void Import(List<string> assets, int ppu, string filter, SpriteAlignment pivot)
+        internal static void Import(List<string> assets, int ppu, string filter, SpriteAlignment pivot)
         {
             AssetDatabase.Refresh();
             foreach (var asset in assets)

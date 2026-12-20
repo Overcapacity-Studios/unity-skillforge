@@ -1,0 +1,64 @@
+unity-skillforge
+Copyright (c) 2026 Overcapacity Studios
+
+This repository is under the MIT License (see LICENSE), except for what is named here.
+
+The following parts are adapted from awesome-gamedev-agent-skills and stay under the
+Apache License, Version 2.0 (see LICENSES/Apache-2.0.txt). Each is marked in its file.
+
+  skills/core-ui-toolkit/references/anticrunch-ui.md, the section "The keys"
+  skills/work-plan/unity/Anticrunch/Checks/StatesJudge.cs, JudgeKeys
+  skills/work-plan/unity/Anticrunch/Checks/States.cs, the keys read of each moment (Moment, Mapping)
+    Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+    File:    skills/disciplines/input-systems/SKILL.md (the binding audit, "Check it")
+    Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
+    Changes: MODIFIED. The audit's rules (a keyboard or mouse key and a gamepad button for
+             every action, no key on two actions at once, no raw key reads) written anew
+             for Unity 6.3's Input System: the enabled actions are listed from the running
+             game and judged in C#, with the pause key added and the interface's own
+             navigation (the project-wide actions' UI map) left to UI Toolkit; the Godot
+             InputMap code, rebinding, deadzones and buffering were left out.
+
+  skills/core-ui-toolkit/references/anticrunch-ui.md, the section "Settings that are kept"
+  skills/work-plan/unity/Anticrunch/Checks/StatesJudge.cs, JudgeSettings
+    Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+    File:    skills/disciplines/save-systems/SKILL.md
+    Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
+    Changes: MODIFIED. Data not objects, a version stamped from the first release, a save
+             that cannot be read falling back to the defaults, and the quit-and-relaunch
+             test, mapped onto Unity's PlayerPrefs and made a check: the game is played in
+             two Editors one after the other and the settings screen must show what the
+             first left. Slots, autosave, atomic writes by hand, migration code and the
+             Godot and Python code were left out.
+
+  skills/core-ui-toolkit/references/anticrunch-ui.md, the section "Layout and style"
+  skills/work-plan/unity/Anticrunch/Checks/StatesJudge.cs, TextFindings (the least height and contrast of a text)
+  skills/unity-engine-notes/game-ui-design.md
+    Source:  https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+    File:    skills/disciplines/game-ui-ux/SKILL.md
+    Commit:  38c4a0267b7fc7e454a53186992ba30d209f04ac
+    Changes: MODIFIED. Anchors and containers, one scaling policy, a margin from the edges,
+             the screens as one stack, text 18 pixels high at 1080 and 4.5 to 1, and colour
+             never the only sign, mapped onto UI Toolkit documents (UXML, USS, PanelSettings)
+             and measured from the game's own pictures; safe areas of phones, mouse focus
+             and the Godot code were left out.
+
+The notice of that project, as it was at that commit:
+
+----------------------------------------------------------------------------------------
+awesome-gamedev-agent-skills
+Copyright 2026 Abhishek Barali and the awesome-gamedev-agent-skills contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+All skills in this repository are original works. They were authored from primary
+documentation (engine and framework docs, language references, and platform
+specifications). Third-party sources and other skill collections were studied for
+general patterns only; no text or code was copied from them.
+
+Game engine, framework, and platform names referenced in this repository
+(including but not limited to Godot, Unity, Unreal Engine, Phaser, PixiJS,
+three.js, Babylon.js, Bevy, GameMaker, LÖVE, and MonoGame) are trademarks of
+their respective owners and are used for identification and descriptive purposes
+only. Their use does not imply any affiliation with or endorsement by those owners.
+----------------------------------------------------------------------------------------

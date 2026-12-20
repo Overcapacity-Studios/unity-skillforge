@@ -98,6 +98,14 @@ The gate shows the pictures and the user answers with a letter; the plan step (`
 writes the choice into the bible and locks it. Follow
 [the look step](references/look-step.md), every step of it.
 
+### The Look Spec: the locked look as entries
+
+Once the user has chosen and the bible is 🟢, the same session (in a pipeline, the plan step) writes
+`design/LOOK.json`: one entry for each character, creature, prop and place, and for the palette,
+light and screens they share, each with an id, its key details and its pictures. Anticrunch gives it
+to every session that builds or reviews, and passes no plan while an entry has no item. Follow
+[the Look Spec](references/look-spec.md). Never write it while the bible is 🔴.
+
 ### Concept lock: one canonical picture per subject
 
 Art cannot match a concept exactly; what keeps it close is passing the concept as a reference on
@@ -140,6 +148,7 @@ See `PACK/references/unity-cli.md`.
 | The file being created | `design/art-bible.md` |
 | Approved concepts of subjects | `art/concept/INDEX.md` |
 | The look step's five pictures | `design/concepts/a.png` to `e.png` |
+| The locked look as entries | `design/LOOK.json` ([form](references/look-spec.md)) |
 | Template to copy | `PACK/templates/game-design/art-bible.md` |
 | Where reference images and placeholders go | `PACK/rules/folder-conventions.md` |
 | What a prototype is allowed to use instead | the `design-prototype-plan` skill |
@@ -160,6 +169,8 @@ See `PACK/references/unity-cli.md`.
 - [ ] Status is 🟢 only if every item above holds; otherwise what is missing is stated.
 - [ ] If this was a prototype request, the placeholder exception was used instead of a rushed lock.
 - [ ] Every approved subject concept is in `art/concept/` with its line in `art/concept/INDEX.md`.
+- [ ] In an Anticrunch pipeline, after the user's choice: `design/LOOK.json` has an entry for everything
+      the player sees, each pointing at pictures that are there.
 - [ ] In an Anticrunch look step: five pictures of the same moment, the candidates table, status
       still 🔴, and a reply that ends with the five letters and the recommendation.
 

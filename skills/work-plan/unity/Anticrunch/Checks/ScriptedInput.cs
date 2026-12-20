@@ -107,6 +107,32 @@ namespace Anticrunch.Checks
             }
         }
 
+        /// <summary>
+        /// The keyboard key a play-through presses for <paramref name="what"/>:
+        /// the first keyboard key bound to the game's action of that name, or a
+        /// key named as such ("escape", "&lt;Keyboard&gt;/escape"). Null when there is none.
+        /// </summary>
+        public string KeyOf(string what)
+        {
+            if (string.IsNullOrEmpty(what)) return null;
+            var action = InputSystem.actions?.FindAction(what) ??
+                InputSystem.ListEnabledActions().FirstOrDefault(a => a.name == what);
+            if (action != null)
+            {
+                foreach (var binding in action.bindings)
+                {
+                    if (binding.isComposite || string.IsNullOrEmpty(binding.effectivePath)) continue;
+                    if (InputControlPath.TryFindControl(_keyboard, binding.effectivePath) is KeyControl bound) return bound.name;
+                }
+                return null;
+            }
+            var path = what.StartsWith("<") ? what : "<Keyboard>/" + what;
+            return InputControlPath.TryFindControl(_keyboard, path) is KeyControl key ? key.name : null;
+        }
+
+        /// <summary>Holds these keys now, by their names on a keyboard; none lets go of every key.</summary>
+        public void HoldKeys(IEnumerable<string> keys) => Hold(keys);
+
         private void Hold(IEnumerable<string> keys)
         {
             var held = keys.ToList();
@@ -134,6 +160,12 @@ namespace Anticrunch.Checks
         public ScriptedInput(IList<string> only = null, bool playOnly = false)
         {
             Debug.Log("ANTICRUNCH: the Input System package is not in the project; the game is played with no input.");
+        }
+
+        public string KeyOf(string what) => null;
+
+        public void HoldKeys(IEnumerable<string> keys)
+        {
         }
 
         private void Hold(IEnumerable<string> keys)

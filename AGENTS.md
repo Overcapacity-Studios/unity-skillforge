@@ -88,6 +88,7 @@ Load a skill by name. Each lives at `skills/<name>/SKILL.md` in the pack.
 | An Anticrunch run: review one built work item, as one who did not build it | `unity-work-review` |
 | A mechanic feels floaty or off; an Anticrunch playtest of the whole build | `unity-game-feel-review` |
 | Export the game as a Windows program and a zip to send | `unity-game-export` |
+| A reviewer of game-agent-skills (ui-review, game-ui-design) asks for the engine's notes | `unity-engine-notes` |
 
 ## Conventions — read before writing code
 

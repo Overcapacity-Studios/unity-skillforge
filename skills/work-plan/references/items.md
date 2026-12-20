@@ -36,8 +36,10 @@ planned before this, and nothing in it waits for art.
 
 **Milestone 2, `levels`: all of the game.** Each level is an item of its own, a scene of its
 own added to the scene list. So is each further enemy or hazard, the progression between
-levels, and each screen: title, pause, game over, win. The HUD is an item. Putting a thing into
+levels, and each screen: title, pause, settings, game over, win. The HUD is an item. Putting a thing into
 the levels it appears in is its own item when the thing and the levels are built apart.
+When your brief lists the kind `ui`, every screen and the HUD is a `ui` item, as
+[Screens and the HUD](#screens-and-the-hud) says; otherwise they are `code` items.
 
 **Milestone 3, `finish`:** what makes it a whole: the full run from the title screen through
 every level to the end screen as one integration item, then the game's own rough edges (a
@@ -55,6 +57,7 @@ and then Space to get past it, so a title screen must start the game on one of t
   "kind": "code",
   "milestone": "core-loop",
   "after": ["project-setup"],
+  "reqs": ["R-001"],
   "spec": "Add the player to Assets/_Project/Scenes/Main.unity as a GameObject named Player with a Rigidbody2D, a BoxCollider2D and a script Assets/_Project/Scripts/Player/PlayerMotor.cs. It moves left and right with the Move action at 7 units/s and jumps with Jump, about three tiles high (a tile is 1 unit), with gravity pulling it back to the Ground that project-setup made. Draw it as a PH_Player sprite, a 0.9 x 1.4 unit rectangle, colour #e8693a: placeholder art, a later item replaces it. Not in this item: enemies, a camera that follows, any animation.",
   "accept": [
     "An orange #e8693a rectangle stands on the ground in the first picture",
@@ -74,6 +77,9 @@ and then Space to get past it, so a title screen must start the game on one of t
 | `accept` | At least one line, each at most 500 characters. |
 | `after` | Optional. Ids of **earlier** items this one builds on. |
 | `milestone` | Optional short name. |
+| `reqs` | The ids of the contract the item makes true: requirements (`R-001`) and screens (`STATE-title`). Left out when it makes none. |
+| `look` | The ids of the Look Spec it makes (`LOOK-CHAR-hero`). Left out when it makes none. |
+| `assets` | On every `art` and `audio` item: the files it is to have made, each `{ "id", "kind", "path" }`, or `[]`. |
 
 **The spec** is everything the builder knows about this item beyond the state files. Say what
 to build, in which scene and under which GameObject, prefab and script names (under
@@ -99,6 +105,29 @@ sets an item aside when a reviewer does not pass it in its rounds, and every ite
 it in `after` goes with it. So do not chain everything to everything: an item that only comes
 later in the order needs no `after`.
 
+## What an item makes
+
+Your brief has a section **"What each item makes"**, with the contract's must-haves and the form
+of the Look Spec. Anticrunch holds the plan to both, and sends it back once with everything that is
+missing:
+
+- **`reqs`**: every must-have requirement and every screen of `design/CONTRACT.json` is named by
+  at least one item. The item that names one is the item whose acceptance lines prove it: take the
+  requirement's own `accept` lines into them. An item that only clears the way (a project setup, an
+  integration) names none.
+- **`look`**: every entry of `design/LOOK.json` is named by at least one item, the one that puts
+  the finished thing on the screen. The item that makes a placeholder does not make the look.
+- **`assets`**: each file an art or sound item is to have made, before it is made. `id` is lower-case
+  letters, digits and dashes and says what the thing is, as the placeholder it replaces is called
+  (`reactor-core`); `kind` is `image`, `sound`, `music`, `pack` (a
+  folder of a free pack) or `other`; `path` is where the
+  generator writes the file. Anticrunch lists them in `.anticrunch/assets.json`, and the build report
+  says which were made, what each cost and which never were. Never write that file yourself. An
+  asset that is made again keeps its id and its path.
+
+Never bend what was agreed to fit the plan: an id is not given to an item that does not make it,
+and no entry is taken out of the Look Spec.
+
 ## Record the look first
 
 The look step left `design/art-bible.md` 🔴 with a table **Look candidates**, and the user's
@@ -117,11 +146,29 @@ choice:
   the whole project: the first item's spec names the same number.
 - Set the status to 🟢 locked and the date, and record one entry with `design-decision-log`:
   the look chosen, the four alternatives, and that the user chose it from pictures.
+- Write the **Look Spec**, `design/LOOK.json`: the approved look as entries, one for each character,
+  creature, prop and place the player sees, and for the palette, the light and the screens they
+  share. Its form and what gets an entry are in `assets-art-style-lock`
+  (`references/look-spec.md`). Every entry needs an item that makes it, every later session is given
+  the file, and only you may change it. Add a row for it to `design/INDEX.md`.
 
 Change nothing else in the bible. If it is 🔴 with candidates and there is no answer to "Which
 look?" in your context, say so in your reply, write the recommended candidate's prompts in as
 above, leave the status 🔴, and plan the art items anyway: their builders stop at the gate of
 `assets-gen-2d-sprite` until the user has chosen.
+
+## Screens and the HUD
+
+With the kind `ui`, each screen the contract lists (`STATE-title`, `STATE-pause`,
+`STATE-settings`, `STATE-fail`, `STATE-win`; `STATE-retry` is the lose screen's way back to play)
+and the HUD is a `ui` item, named by those ids in its `reqs`. Its builder follows `core-ui-toolkit`
+in an Anticrunch run (`references/anticrunch-ui.md`): a UI Toolkit document whose root element has
+the state's name (`pause-screen`), never IMGUI, held to the Look Spec's `LOOK-UI-style`, and the
+steps that reach it added to the play-through `Assets/_Project/States/playthrough.json`. Say both
+in its acceptance lines. The first `ui` item writes that file; the code item that makes the game
+lost or won adds a static method the play-through can call to lose or win on cue. Anticrunch
+photographs each `ui` item at 1920 x 1080 and 1280 x 720 for `ui-review`, and once the build has
+ended plays the whole flow (title, play, pause, settings, lose, retry, win) in its states check.
 
 ## Art and sound items
 
@@ -137,6 +184,8 @@ item's builder does the same for sounds. Each such item:
 - **makes one thing or one family**: the player; one enemy; the ground and its platforms; the
   background; the pickups; the interface pieces; the game's sound effects; the music. A
   complete small game is 5 to 10 art items and 2 or 3 audio items, not one per sprite.
+- **names what it makes**: its entries of the Look Spec in `look`, and in `assets` each file it is to
+  have made (`{ "id": "player", "kind": "image", "path": "art-source/generated/player.png" }`).
 - **names the placeholder it replaces**, by GameObject, prefab and scene, with the size it is
   drawn at: "replaces the `PH_Player` sprite of `Assets/_Project/Prefabs/Player.prefab`, a
   0.9 x 1.4 unit rectangle #e8693a; the character stands 1.4 units tall, 45 px at 32 pixels

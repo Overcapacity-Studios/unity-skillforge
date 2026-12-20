@@ -1,0 +1,4 @@
+exit 10
+input-Confirm-gamepad
+input-Move-gamepad
+input-Pause-gamepad

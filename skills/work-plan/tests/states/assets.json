@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "assets": [
+    { "id": "player", "look": [], "reqs": [], "item": "player-art", "kind": "image", "source": "generated", "provider": null, "model": null, "costMicros": 0, "licence": null, "path": "art-source/generated/player/player.png", "importStatus": "made", "placeholder": null, "evidence": [] },
+    { "id": "theme", "look": [], "reqs": [], "item": "sounds", "kind": "music", "source": "generated", "provider": null, "model": null, "costMicros": 0, "licence": null, "path": "audio/source/theme.mp3", "importStatus": "made", "placeholder": null, "evidence": [] }
+  ]
+}

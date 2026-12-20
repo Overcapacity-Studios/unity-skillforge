@@ -1,0 +1,3 @@
+exit 10
+pause-1080-pause-hint-contrast
+pause-720-pause-hint-contrast

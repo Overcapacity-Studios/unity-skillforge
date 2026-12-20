@@ -24,6 +24,11 @@ namespace Anticrunch.Checks
         private const int MaxSpec = 4000;
         private const int MaxLine = 500;
         private static readonly Regex Id = new Regex("^[a-z0-9][a-z0-9-]*$");
+        private static readonly Regex Need = new Regex("^(R-[0-9]{3,6}|STATE-[a-z]{1,20})$");
+        private static readonly Regex Look = new Regex("^LOOK-[A-Z]{2,12}-[a-z0-9][a-z0-9-]{0,59}$");
+        private static readonly string[] AssetKinds = { "image", "sound", "music", "model", "pack", "other" };
+        /// <summary>The kinds of item that can have files made: each says which, or [] for none.</summary>
+        private static readonly string[] Makers = { "art", "audio" };
 
         /// <summary>The items file, filled in by JsonUtility.</summary>
         [Serializable]
@@ -42,6 +47,18 @@ namespace Anticrunch.Checks
             public string[] accept = null;
             public string[] after = null;
             public string milestone = null;
+            public string[] reqs = null;
+            public string[] look = null;
+            public Asset[] assets = null;
+        }
+
+        /// <summary>A file the item is to have made, as Anticrunch's list of assets has it before it is there.</summary>
+        [Serializable]
+        private class Asset
+        {
+            public string id = null;
+            public string kind = null;
+            public string path = null;
         }
 
         [Test]
@@ -67,6 +84,7 @@ namespace Anticrunch.Checks
 
             var problems = new List<string>();
             var seen = new HashSet<string>();
+            var declared = new List<Asset>();
             for (var i = 0; i < items.Length; i++)
             {
                 var item = items[i];
@@ -89,10 +107,56 @@ namespace Anticrunch.Checks
                     if (!seen.Contains(earlier)) Fail($"`after` names \"{earlier}\", which is not an earlier item");
                 }
                 if (item.milestone != null && item.milestone.Length > MaxTitle) Fail("`milestone` must be a short name");
+                foreach (var problem in LinkProblems(item, declared)) Fail(problem);
                 if (!string.IsNullOrWhiteSpace(item.id)) seen.Add(item.id);
             }
             if (problems.Count > 0) Assert.Fail(string.Join("\n", problems));
             Debug.Log($"ANTICRUNCH items ok: {items.Length} items");
+        }
+
+        /// <summary>What is wrong with `reqs`, `look` and `assets`. Whether the ids are known is Anticrunch's
+        /// to say, and so is a field that is no list at all: JsonUtility reads that as one left out.</summary>
+        private static IEnumerable<string> LinkProblems(Item item, List<Asset> declared)
+        {
+            if ((item.reqs ?? Array.Empty<string>()).Any(id => id == null || !Need.IsMatch(id)))
+            {
+                yield return "`reqs` must be a list of ids of the contract, such as R-001 or STATE-title";
+            }
+            if ((item.look ?? Array.Empty<string>()).Any(id => id == null || !Look.IsMatch(id)))
+            {
+                yield return "`look` must be a list of ids of the Look Spec, such as LOOK-CHAR-hero";
+            }
+            if (item.assets == null)
+            {
+                if (Makers.Contains(item.kind)) yield return "`assets` is missing: list the files it is to have made, or [] when it makes none";
+                yield break;
+            }
+            for (var i = 0; i < item.assets.Length; i++)
+            {
+                var asset = item.assets[i];
+                var named = asset.id != null && asset.id.Length <= 60 && Id.IsMatch(asset.id);
+                var where = named ? $"asset \"{asset.id}\": " : $"asset {i + 1}: ";
+                if (!named) yield return where + "`id` must be lower-case letters, digits and dashes, at most 60";
+                if (!AssetKinds.Contains(asset.kind)) yield return where + "`kind` must be one of: " + string.Join(", ", AssetKinds);
+                if (!InProject(asset.path))
+                {
+                    yield return where + "`path` must be a file inside the project, such as art-source/hero.png";
+                    continue;
+                }
+                if (!named) continue;
+                var other = declared.FirstOrDefault(one => (one.id == asset.id) != string.Equals(one.path, asset.path, StringComparison.OrdinalIgnoreCase));
+                if (other != null) yield return where + $"{asset.path} is also \"{other.id}\" at {other.path}: one asset has one id and one path";
+                declared.Add(asset);
+            }
+        }
+
+        /// <summary>A file of the project, not in git's folder or Anticrunch's.</summary>
+        private static bool InProject(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || path != path.Trim() || path.Contains("\\") || path.Contains(":")) return false;
+            var parts = path.Split('/');
+            if (parts.Any(part => part == "" || part == "." || part == "..")) return false;
+            return parts[0].ToLowerInvariant() != ".git" && parts[0].ToLowerInvariant() != ".anticrunch";
         }
     }
 }

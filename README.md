@@ -347,4 +347,6 @@ is beta, so `unity --help` is authoritative for your version. See
 [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) if a command behaves differently on your install.
 
 MIT licensed. Unity's own skills are under the Unity Companion License and are linked, never
-vendored.
+vendored. A few parts are adapted from awesome-gamedev-agent-skills and stay under the Apache
+License 2.0: [NOTICE](NOTICE) names each, and [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)
+is the licence.

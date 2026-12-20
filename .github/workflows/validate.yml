@@ -26,6 +26,9 @@ jobs:
       - name: Workflow contract tests
         run: python3 scripts/test-workflows.py
 
+      - name: The product's old name is gone
+        run: bash scripts/check-no-kiln.sh
+
   manifests:
     name: Plugin manifests
     runs-on: ubuntu-latest

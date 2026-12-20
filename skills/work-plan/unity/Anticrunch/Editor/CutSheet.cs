@@ -28,7 +28,7 @@ namespace Anticrunch.Checks
 {
     public class CutSheet
     {
-        /// <summary>Alpha above this counts as drawn (out of 255), as in Godot's kiln_art.gd.</summary>
+        /// <summary>Alpha above this counts as drawn (out of 255), as in Godot's anticrunch_art.gd.</summary>
         private const int Solid = 40;
         /// <summary>An opaque sheet: a pixel this far from the corner's colour (r+g+b) counts as drawn.</summary>
         private const int Distance = 48;

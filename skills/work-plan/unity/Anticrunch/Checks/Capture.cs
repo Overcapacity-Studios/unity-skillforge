@@ -39,7 +39,6 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.TestTools;
-using UnityEngine.UIElements;
 
 namespace Anticrunch.Checks
 {
@@ -125,7 +124,7 @@ namespace Anticrunch.Checks
                         }
                         else
                         {
-                            DrawCameras(unseen, false);
+                            Pictures.DrawCameras(unseen, false);
                         }
                         frame++;
                         yield return null;
@@ -159,144 +158,26 @@ namespace Anticrunch.Checks
         /// <summary>Draws the screen into a picture and saves it, unless it is one flat colour.</summary>
         private static IEnumerator Take(string path)
         {
-            var target = RenderTexture.GetTemporary(Width, Height, 24, RenderTextureFormat.ARGB32);
-            var panels = RenderTexture.GetTemporary(Width, Height, 0, RenderTextureFormat.ARGB32);
-            var cleared = new List<PanelSettings>();
-            try
+            // UI Toolkit draws its panels into a texture of its own at the end
+            // of a frame; they are laid over the cameras' picture.
+            using (var panels = new Pictures.PanelsAt(Width, Height))
             {
-                // UI Toolkit draws its panels into a texture of its own at the end
-                // of a frame; they are laid over the cameras' picture below.
-                var documents = UnityEngine.Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
-                foreach (var settings in documents.Select(d => d.panelSettings).Where(s => s != null && s.targetTexture == null).Distinct())
-                {
-                    settings.targetTexture = panels;
-                    cleared.Add(settings);
-                }
-                if (cleared.Count > 0)
+                if (panels.Any)
                 {
                     yield return null;
                     yield return null;
                 }
-                DrawCameras(target, true);
-                var picture = Read(target);
-                if (cleared.Count > 0) Over(picture, Read(panels));
-                Opaque(picture);
-                if (Flat(picture)) Debug.Log($"ANTICRUNCH capture: {Path.GetFileName(path)} was one flat colour, not saved");
-                else File.WriteAllBytes(path, picture.EncodeToPNG());
-                UnityEngine.Object.Destroy(picture);
-            }
-            finally
-            {
-                foreach (var settings in cleared) settings.targetTexture = null;
-                RenderTexture.ReleaseTemporary(target);
-                RenderTexture.ReleaseTemporary(panels);
-            }
-        }
-
-        /// <summary>
-        /// Every camera that draws to the screen, lowest depth first, into the
-        /// target. With <paramref name="withOverlays"/>, overlay canvases are
-        /// drawn by the top camera for the moment.
-        /// </summary>
-        private static void DrawCameras(RenderTexture target, bool withOverlays)
-        {
-            var cameras = Camera.allCameras.Where(c => c.targetTexture == null).OrderBy(c => c.depth).ToList();
-            if (cameras.Count == 0) Assert.Fail("No camera is drawing: the scene has no enabled camera.");
-            var top = cameras[cameras.Count - 1];
-            var overlays = !withOverlays ? new List<Canvas>() : UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
-                .Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay).ToList();
-            foreach (var canvas in overlays)
-            {
-                canvas.renderMode = RenderMode.ScreenSpaceCamera;
-                canvas.worldCamera = top;
-                canvas.planeDistance = Mathf.Min(1f, top.farClipPlane * 0.5f) + top.nearClipPlane;
-            }
-            Canvas.ForceUpdateCanvases();
-            var active = RenderTexture.active;
-            RenderTexture.active = target;
-            GL.Clear(true, true, Color.black);
-            RenderTexture.active = active;
-            try
-            {
-                foreach (var camera in cameras) Draw(camera, target);
-            }
-            finally
-            {
-                foreach (var canvas in overlays)
+                var picture = Pictures.Take(Width, Height, panels);
+                if (Pictures.Flat(picture))
                 {
-                    canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                    canvas.worldCamera = null;
+                    Debug.Log($"ANTICRUNCH capture: {Path.GetFileName(path)} was one flat colour, not saved");
+                    UnityEngine.Object.Destroy(picture);
+                }
+                else
+                {
+                    Pictures.Save(picture, path);
                 }
             }
-        }
-
-        private static void Draw(Camera camera, RenderTexture target)
-        {
-            if (GraphicsSettings.currentRenderPipeline != null)
-            {
-                // URP and HDRP draw a camera on request; a camera they cannot
-                // draw alone (a URP overlay camera) is drawn with its base camera.
-                var request = new RenderPipeline.StandardRequest { destination = target };
-                if (RenderPipeline.SupportsRenderRequest(camera, request)) RenderPipeline.SubmitRenderRequest(camera, request);
-                return;
-            }
-            var before = camera.targetTexture;
-            camera.targetTexture = target;
-            try
-            {
-                camera.Render();
-            }
-            finally
-            {
-                camera.targetTexture = before;
-            }
-        }
-
-        private static Texture2D Read(RenderTexture source)
-        {
-            var active = RenderTexture.active;
-            RenderTexture.active = source;
-            var picture = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
-            picture.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0);
-            picture.Apply();
-            RenderTexture.active = active;
-            return picture;
-        }
-
-        /// <summary>Lays the panels' picture over the cameras' by its alpha.</summary>
-        private static void Over(Texture2D below, Texture2D above)
-        {
-            var under = below.GetPixels32();
-            var over = above.GetPixels32();
-            for (var i = 0; i < under.Length; i++)
-            {
-                var a = over[i].a / 255f;
-                if (a <= 0f) continue;
-                under[i] = Color32.Lerp(under[i], new Color32(over[i].r, over[i].g, over[i].b, 255), a);
-            }
-            below.SetPixels32(under);
-            below.Apply();
-            UnityEngine.Object.Destroy(above);
-        }
-
-        /// <summary>
-        /// A screen has no see-through parts. A camera may clear to a colour
-        /// with no alpha (the 2D template's does), which a picture viewer shows
-        /// as white or a checkerboard instead of the colour the player sees.
-        /// </summary>
-        private static void Opaque(Texture2D picture)
-        {
-            var pixels = picture.GetPixels32();
-            for (var i = 0; i < pixels.Length; i++) pixels[i].a = 255;
-            picture.SetPixels32(pixels);
-            picture.Apply();
-        }
-
-        private static bool Flat(Texture2D picture)
-        {
-            var pixels = picture.GetPixels32();
-            var first = pixels[0];
-            return pixels.All(p => p.r == first.r && p.g == first.g && p.b == first.b);
         }
     }
 }

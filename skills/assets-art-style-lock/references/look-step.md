@@ -39,7 +39,8 @@ it. **This section has not run in an Anticrunch run yet** (hard rule 10).
    good and bad at for this game, what it costs to produce. Say which you recommend and why,
    in one sentence. Fill the **2D specifications** that do not depend on the choice from
    `GAME.md` (pixels per unit, the sprite sizes in pixels, the pivot) and the audio character
-   line. Leave the style prompt, the palette and the reference table for the plan step.
+   line. Leave the style prompt, the palette, the reference table and the Look Spec
+   (`design/LOOK.json`, [its form](look-spec.md)) for the plan step: nothing is approved yet.
 8. **Hand over** with `design-update-state`, and end your reply with the five names by letter,
    one line each, and the recommendation. The gate then shows the pictures and the user
    answers A, B, C, D or E.

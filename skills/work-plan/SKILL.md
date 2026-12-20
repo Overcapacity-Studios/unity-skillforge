@@ -2,7 +2,7 @@
 name: work-plan
 description: Plan a whole Unity game as work items, each one session can build and one reviewer can judge, core loop first on PH_ placeholders, in .anticrunch/work/items.json. Use when an Anticrunch pipeline's plan step starts or runs again for a change, or to break a game into buildable tasks.
 metadata:
-  version: 0.2.0
+  version: 0.3.0
 ---
 
 # Work plan
@@ -43,6 +43,7 @@ what the first run will tell.
 - `design/GAME.md`: "The game as agreed" and "Current MVP scope". "In" and "Cut, and why" are
   the contract. With no agreed scope, stop and say so: do not invent one.
 - The Index table of `design/decisions.md`; open an entry only when its title touches the plan.
+- `design/CONTRACT.json`: the scope as data, with the ids your items name.
 - `design/art-bible.md`, if it is there. After a look step it holds five candidates and is
   not locked yet: you lock it first (step 2). Without a bible there is no look, and the whole
   plan is on `PH_` placeholders.
@@ -61,7 +62,7 @@ the scope gate have settled the game.
 2. **Record the look.** When the look step ran before you, the user was shown five pictures
    and asked "Which look?". Their answer, a letter, is in your context, and
    `design/art-bible.md` is still 🔴: the session that made the pictures ended before the user
-   chose. Write the choice down, before you plan, by
+   chose. Write the choice down, before you plan, and the Look Spec (`design/LOOK.json`), by
    [Record the look first](references/items.md#record-the-look-first). With no bible, skip
    this step.
 3. **Check the project.** With no `ProjectSettings/ProjectVersion.txt`, stop and say so: the
@@ -70,9 +71,10 @@ the scope gate have settled the game.
    (`com.unity.test-framework`, in every Unity 6 template) and the Input System
    (`com.unity.inputsystem`); add a missing one at the version that file pins.
 4. **Copy Anticrunch's checks into the game.** They sit beside this file in
-   `unity/Anticrunch/`: a play check and a capture (Play Mode tests), an export check, an
-   items check, a turnaround cut, and the art tools (the sprite, sound and model fits and
-   checks; Edit Mode tests), with their two assembly definitions. Copy the folder into the
+   `unity/Anticrunch/`: a play check, a capture, the states check and the beauty pictures (Play
+   Mode tests), an export check, an items check, the placeholder audit, a turnaround cut, and the
+   art tools (the sprite, sound and model fits and checks; Edit Mode tests), with their two
+   assembly definitions. Copy the folder into the
    game as `Assets/Anticrunch/` with your file tools, file by file, the same names in the same
    two subfolders (`Checks/`, `Editor/`), word for word: read each file beside this skill and
    write it into the game. A shell `cp` would stop the run on an approval card. Copy it whole
@@ -83,14 +85,17 @@ the scope gate have settled the game.
    person checks from three pictures and a twenty-second run; 15 to 40 items, 80 at most.
    Milestone `core-loop` first (the project setup with the first scene and every input action
    by name, then the player, the main verb, one opponent, win and lose, an integration item),
-   then `levels`, then `look-and-sound` when your brief lists the kinds `art` and `audio`
-   (art only when the bible has a look), then `finish`. Every item leaves the game running.
+   then `levels` (each screen and the HUD a `ui` item when your brief lists that kind), then
+   `look-and-sound` when your brief lists the kinds `art` and `audio` (art only when the bible
+   has a look), then `finish`. Every item leaves the game running and
+   names what it makes (`reqs`, `look`, `assets`): every must-have of `design/CONTRACT.json` and
+   every entry of `design/LOOK.json` has an item, or Anticrunch sends the plan back.
 6. **Write the file and check it.** Write `.anticrunch/work/items.json` as
    `{ "items": [ ... ] }`, in build order, then run the items check with the kinds from your
    brief:
 
    ```bash
-   unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level,art,audio
+   unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level,ui,art,audio
    ```
 
    Exit 0: the file can be built. Exit 8: every problem at once, in the failure message and in
@@ -109,7 +114,7 @@ the scope gate have settled the game.
 ## Unity CLI commands used
 
 ```bash
-unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level,art,audio
+unity test . --mode EditMode --filter Anticrunch.Checks.ItemsCheck --output Logs/anticrunch-items.xml -- -anticrunchKinds code,level,ui,art,audio
 unity test . --mode PlayMode --filter Anticrunch.Checks.PlayCheck --output Logs/anticrunch-playcheck.xml   # every item's check; Anticrunch runs it
 unity test . --mode PlayMode --filter Anticrunch.Checks.Capture --output Logs/anticrunch-capture.xml -- -anticrunchItem ITEM-ID   # Anticrunch runs it
 ```
@@ -126,6 +131,7 @@ verdict, `14` timeout.
 | Planning a change after the build | [references/change.md](references/change.md) |
 | What each of Anticrunch's checks does, and how it is run | [references/checks.md](references/checks.md) |
 | The checks themselves, to copy | `unity/Anticrunch/` beside this file |
+| What the approved look is, entry by entry | `design/LOOK.json` (form: `assets-art-style-lock`, `references/look-spec.md`) |
 | Editor and package versions | `PACK/references/unity-versions.md` |
 | Where scenes, scripts and input actions live | `PACK/rules/folder-conventions.md` |
 
@@ -137,6 +143,8 @@ verdict, `14` timeout.
 - [ ] `Assets/Anticrunch/` in the game is a word-for-word copy of `unity/Anticrunch/`.
 - [ ] `.anticrunch/work/items.json` holds the whole MVP in build order, `core-loop` first on
       `PH_` placeholders, and nothing that `GAME.md` cut.
+- [ ] Every must-have of the contract and every entry of `design/LOOK.json` is named by the item that
+      makes it, and every art and audio item lists its `assets`.
 - [ ] The first item puts the first scene at index 0 of the scene list and names every input
       action; later items use those names.
 - [ ] The items check passed, or the reply says it could not run and why.

@@ -325,6 +325,50 @@ def test_packaging_carries_the_new_pieces() -> None:
         contains(T, index, cite, "templates/game-design/INDEX.md")
 
 
+def test_g_polished_mvp_screens_and_checks() -> None:
+    """A Polished MVP in Unity: screens are UI Toolkit, never IMGUI, and the checks the pipeline
+    runs are the ones the plan step copies, with the names the skills tell builders to use."""
+    T = "TEST G (Polished MVP: UI Toolkit screens, the states check, the audit)"
+    pipeline = read("anticrunch", "pipelines", "game-mvp.yaml")
+    contains(T, pipeline, "tiers: [prototype, polished-mvp]", "anticrunch/pipelines/game-mvp.yaml")
+    contains(T, pipeline, "skill: core-ui-toolkit", "anticrunch/pipelines/game-mvp.yaml")
+    contains(T, pipeline, "review: game-agent-skills/ui-review", "anticrunch/pipelines/game-mvp.yaml")
+    contains(T, pipeline, "judges: [look, needs]", "anticrunch/pipelines/game-mvp.yaml")
+    checks_dir = ("skills", "work-plan", "unity", "Anticrunch")
+    states = read(*checks_dir, "Checks", "States.cs")
+    judge = read(*checks_dir, "Checks", "StatesJudge.cs")
+    beauty = read(*checks_dir, "Checks", "Beauty.cs")
+    audit = read(*checks_dir, "Editor", "Placeholders.cs")
+    # Every command the pipeline runs is the one its check documents.
+    for command in re.findall(r"command: (unity test [^}\n]*?)(?: }|$)", pipeline, re.M):
+        if any(name in command for name in ("States", "Beauty", "Placeholders")):
+            documented = {line.lstrip("/ ").rstrip() for line in (states + beauty + audit).splitlines()}
+            expect(T, command.strip().replace("<item>", "<item id>") in documented,
+                   f"no check in {'/'.join(checks_dir)} documents the command {command!r} as a line of its own")
+    # The names the check knows the screens by are the ones core-ui-toolkit tells builders.
+    ui = read("skills", "core-ui-toolkit", "references", "anticrunch-ui.md")
+    for name in ("title-screen", "pause-screen", "settings-screen", "fail-screen", "win-screen"):
+        contains(T, ui, name, "skills/core-ui-toolkit/references/anticrunch-ui.md")
+        contains(T, states, '"' + name.split("-")[0] + '"', "States.cs")
+    contains(T, skill("core-ui-toolkit"), "never IMGUI", "skills/core-ui-toolkit/SKILL.md")
+    contains(T, ui, "Assets/_Project/States/playthrough.json", "anticrunch-ui.md")
+    contains(T, states, "Assets/_Project/States/playthrough.json", "States.cs")
+    contains(T, judge, "void\\s+OnGUI", "StatesJudge.cs")
+    # Anticrunch's own checks draw nothing with IMGUI.
+    for name in ("Capture.cs", "PlayCheck.cs", "States.cs", "Beauty.cs", "Pictures.cs"):
+        absent(T, read(*checks_dir, "Checks", name), "void OnGUI", f"Checks/{name}")
+    # What was adapted from the catalog is marked in its file and named in NOTICE.
+    notice = read("NOTICE")
+    contains(T, notice, "38c4a0267b7fc7e454a53186992ba30d209f04ac", "NOTICE")
+    for path in ("skills/core-ui-toolkit/references/anticrunch-ui.md",
+                 "skills/work-plan/unity/Anticrunch/Checks/StatesJudge.cs",
+                 "skills/unity-engine-notes/game-ui-design.md"):
+        contains(T, notice, path, "NOTICE")
+        contains(T, read(*path.split("/")), "see", path)
+        expect(T, "NOTICE" in read(*path.split("/")), f"{path} does not point at NOTICE")
+    expect(T, bool(read("LICENSES", "Apache-2.0.txt")), "LICENSES/Apache-2.0.txt is missing")
+
+
 def main() -> int:
     for test in (test_a_vague_idea_gets_discovery,
                  test_b_conflict_with_approved_decision,
@@ -332,7 +376,8 @@ def main() -> int:
                  test_d_existing_project_is_respected,
                  test_e_bug_fix_skips_design,
                  test_f_no_fabricated_validation,
-                 test_packaging_carries_the_new_pieces):
+                 test_packaging_carries_the_new_pieces,
+                 test_g_polished_mvp_screens_and_checks):
         test()
 
     if failures:
@@ -340,7 +385,7 @@ def main() -> int:
         for failure in failures:
             print(f"  {failure}", file=sys.stderr)
         return 1
-    print(f"OK — {checks} workflow-contract checks pass (TEST A-F plus packaging).")
+    print(f"OK — {checks} workflow-contract checks pass (TEST A-G plus packaging).")
     print("These are STATIC checks on the pack's instructions. No agent was run and no Unity")
     print("Editor was contacted, so nothing here is evidence of runtime behaviour.")
     return 0

@@ -1,0 +1,16 @@
+// The imgui variant: the HUD drawn with OnGUI, which no check can read.
+using UnityEngine;
+
+namespace StFixture
+{
+    public class ImguiHud : MonoBehaviour
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Make() => DontDestroyOnLoad(new GameObject("ImguiHud").AddComponent<ImguiHud>().gameObject);
+
+        private void OnGUI()
+        {
+            if (StGame.Playing) GUI.Label(new Rect(40, 30, 300, 40), "Time");
+        }
+    }
+}
