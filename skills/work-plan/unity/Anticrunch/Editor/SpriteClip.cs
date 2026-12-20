@@ -227,7 +227,7 @@ namespace Anticrunch.Checks
             return edges;
         }
 
-        /// <summary>The standard deviation, as Godot's kiln_art.gd reports it.</summary>
+        /// <summary>The standard deviation, as Godot's anticrunch_art.gd reports it.</summary>
         private static double Spread(List<double> values)
         {
             var mean = values.Average();
