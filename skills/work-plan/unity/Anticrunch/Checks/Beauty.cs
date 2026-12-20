@@ -8,7 +8,8 @@
 // scene alone and lets it run for a second with nobody pressing anything,
 // then photographs it at 1920 x 1080 without the interface, from three to
 // five views (.anticrunch/work/<item id>/beauty/<Scene>-<n>.png), and once
-// with it (hud/<Scene>.png). The views: the scene's own cameras whose names
+// with it (hud/<Scene>.png; for the scene the play-through plays in, that is
+// the HUD over play, taken when play is first counted). The views: the scene's own cameras whose names
 // have AnticrunchBeauty in them (a level item places two or three, switched
 // off), the player's camera as it is, then the whole of what the scene draws,
 // a nearer look at the middle of the player's view, and the left and right of
@@ -92,6 +93,16 @@ namespace Anticrunch.Checks
             File.WriteAllText(Path.Combine(work, "beauty", "views.txt"), string.Join("\n", log) + "\n");
             Flow flow = null;
             yield return StatesRun.Play(work, Width, Height, f => flow = f);
+            // The HUD over play, as the play-through reached it, is the HUD picture of the scene it was played in:
+            // a scene that opens on its title had only its title in the picture taken after loading.
+            var play = flow.screens.FirstOrDefault(s => s.state == "play" && s.held && s.read);
+            var over = play == null ? null : Path.Combine(work, "hud", play.scene + ".png");
+            if (over != null && File.Exists(over) && File.Exists(Path.Combine(work, "screens", "play.png")))
+            {
+                File.Copy(Path.Combine(work, "screens", "play.png"), over, true);
+                log.Add($"hud/{play.scene}.png: the HUD over play, as the play-through reached it");
+                File.WriteAllText(Path.Combine(work, "beauty", "views.txt"), string.Join("\n", log) + "\n");
+            }
             Debug.Log($"ANTICRUNCH beauty {item}: {scenes.Count} scenes, {flow.screens.Count} screens");
             if (short_.Count > 0) Assert.Fail($"Fewer than {FewestViews} views of {string.Join(", ", short_)}: see beauty/views.txt.");
         }

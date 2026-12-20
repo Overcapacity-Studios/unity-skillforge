@@ -150,6 +150,8 @@ namespace Anticrunch.Checks
     public class FlowScreen
     {
         public string state;
+        /// <summary>The scene that was playing when it was read: the beauty pictures' HUD picture of it is this one's.</summary>
+        public string scene;
         /// <summary>False when the state was gone the frame after its picture.</summary>
         public bool held = true;
         /// <summary>Picture pixels per point of the panel.</summary>
@@ -254,15 +256,44 @@ namespace Anticrunch.Checks
             problem = null;
             var path = Path.Combine(Launch.ProjectFolder, PlaythroughFile);
             if (!File.Exists(path)) return new Playthrough();
+            var text = File.ReadAllText(path);
+            Playthrough play;
             try
             {
-                return JsonUtility.FromJson<Playthrough>(File.ReadAllText(path)) ?? new Playthrough();
+                play = JsonUtility.FromJson<Playthrough>(text) ?? new Playthrough();
             }
             catch (ArgumentException e)
             {
                 problem = $"{PlaythroughFile} is not JSON: {e.Message}";
                 return new Playthrough();
             }
+            problem = PlaythroughProblem(text, play);
+            return problem == null ? play : new Playthrough();
+        }
+
+        /// <summary>The names a play-through's file may use.</summary>
+        public static readonly string[] PlaythroughKeys = { "steps", "press", "click", "move", "call", "waitFor", "within", "wait" };
+
+        /// <summary>
+        /// What is wrong with a play-through's text, or null: a name the check does not know
+        /// ("presss" would otherwise be read as a step that does nothing), or a step that does nothing.
+        /// </summary>
+        public static string PlaythroughProblem(string text, Playthrough play)
+        {
+            var unknown = System.Text.RegularExpressions.Regex.Matches(text, "\"([^\"\\\\]*)\"\\s*:")
+                .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value)
+                .Where(name => !PlaythroughKeys.Contains(name)).Distinct().ToList();
+            if (unknown.Count > 0)
+            {
+                return $"{PlaythroughFile} names {string.Join(", ", unknown.Select(n => "\"" + n + "\""))}, which no step has: a step is one of {string.Join(", ", PlaythroughKeys.Skip(1))}";
+            }
+            for (var i = 0; i < (play.steps ?? new PlaythroughStep[0]).Length; i++)
+            {
+                var step = play.steps[i];
+                var does = new[] { step.press, step.click, step.move, step.call, step.waitFor }.Any(v => !string.IsNullOrEmpty(v)) || step.wait > 0f;
+                if (!does) return $"step {i + 1} of {PlaythroughFile} does nothing: give it press, click, move, call, waitFor, or wait with a number of seconds";
+            }
+            return null;
         }
 
         /// <summary>
@@ -583,7 +614,7 @@ namespace Anticrunch.Checks
             /// <summary>Every text of the element that is shown, in pixels of the picture.</summary>
             private FlowScreen Read(string state, VisualElement element)
             {
-                var screen = new FlowScreen { state = state, read = element != null };
+                var screen = new FlowScreen { state = state, read = element != null, scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name };
                 if (element == null) return screen;
                 var tree = element.panel.visualTree;
                 var scale = tree.layout.width > 0 ? _width / tree.layout.width : 1f;

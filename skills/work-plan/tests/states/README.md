@@ -22,9 +22,11 @@ and its exit code (`|| exit 10`, as Unity's `game-mvp` runs it), is in `expected
 | `imgui` | the HUD is drawn with `OnGUI` and the `hud` element is hidden | `hud-ui-toolkit`, `ui-imgui-Assets/Fixture/ImguiHud.cs` |
 
 `audit` builds the scene twice: with the placeholder `PH_Player` (its picture under
-`Assets/_Project/Prototype/`) and one of Unity's cubes with a flat colour, which the audit must find
-(`expected/audit-placeholder.txt`), and finished, which it must pass; both times it checks what the
-audit says of the assets of `assets.json`. `captures` takes the beauty pictures a final look check is
+`Assets/_Project/Prototype/`, and no other picture of the player), one of Unity's cubes with a flat
+colour and an enemy drawn with Unity's own Square sprite, which the audit must find
+(`expected/audit-placeholder.txt`; the player's asset `not-imported`, a stand-in in its place), and
+finished, which it must pass (the player's asset `imported`); both times it checks what the audit
+says of the assets of `assets.json`. `captures` takes the beauty pictures a final look check is
 given and the screens a `ui` item's reviewer is given, holds the beauty pictures to Unreal's
 `beauty_check.py` when `unreal-agent-skills` is beside this repo, and checks that every screen is in
 both, with `measure.json` at both sizes. `judge` runs the judge's own tests (`../judge/`, Edit Mode):

@@ -276,6 +276,21 @@ namespace AnticrunchTests
             big.flow[2].key = "";
             Write(big, small);
             Assert.That(Ids(), Is.EqualTo(new[] { "input-pause-key" }));
+            // A gamepad button an action maps opens it as well as a key does, as in Unreal's judge.
+            big.flow[2].key = "start";
+            Write(big, small);
+            Assert.That(Ids(), Is.Empty);
+        }
+
+        [Test]
+        public void APlayThroughWithANameNoStepHasOrAStepThatDoesNothingIsRefused()
+        {
+            var good = "{ \"steps\": [ { \"press\": \"Confirm\" }, { \"waitFor\": \"play\", \"within\": 2 }, { \"wait\": 0.5 } ] }";
+            Assert.That(StatesRun.PlaythroughProblem(good, JsonUtility.FromJson<Playthrough>(good)), Is.Null);
+            var typo = "{ \"steps\": [ { \"presss\": \"Confirm\" } ] }";
+            Assert.That(StatesRun.PlaythroughProblem(typo, JsonUtility.FromJson<Playthrough>(typo)), Does.Contain("\"presss\""));
+            var idle = "{ \"steps\": [ { \"press\": \"Confirm\" }, { \"wait\": 0 } ] }";
+            Assert.That(StatesRun.PlaythroughProblem(idle, JsonUtility.FromJson<Playthrough>(idle)), Does.Contain("step 2"));
         }
 
         [Test]
@@ -494,6 +509,34 @@ namespace AnticrunchTests
         }
 
         [Test]
+        public void UnitysOwnSpritesAreStandIns()
+        {
+            Assert.That(Placeholders.UnitySprite("Packages/com.unity.2d.sprite/Editor/ObjectMenuCreation/DefaultAssets/Textures/v2/Square.png"), Is.True);
+            Assert.That(Placeholders.UnitySprite("Resources/unity_builtin_extra"), Is.True);
+            Assert.That(Placeholders.UnitySprite("Assets/_Project/Art/Square.png"), Is.False);
+            Assert.That(Placeholders.UnitySprite("Packages/com.mystudio.art/Square.png"), Is.False);
+            // An object drawn with the Square of GameObject > 2D Object > Sprites is found; one with a picture of the game's is not.
+            var square = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Packages/com.unity.2d.sprite/Editor/ObjectMenuCreation/DefaultAssets/Textures/v2/Square.png");
+            Assert.That(square, Is.Not.Null);
+            var enemy = new GameObject("Enemy");
+            var own = new GameObject("Player");
+            var picture = new Texture2D(4, 4);
+            try
+            {
+                enemy.AddComponent<SpriteRenderer>().sprite = square;
+                own.AddComponent<SpriteRenderer>().sprite = Sprite.Create(picture, new Rect(0, 0, 4, 4), Vector2.zero);
+                Assert.That(Placeholders.EngineStandIn(enemy), Does.Contain("Unity's own sprite Square"));
+                Assert.That(Placeholders.EngineStandIn(own), Is.Null);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(enemy);
+                UnityEngine.Object.DestroyImmediate(own);
+                UnityEngine.Object.DestroyImmediate(picture);
+            }
+        }
+
+        [Test]
         public void TheAllowListIsReadLineByLineAndRefusesAnythingElse()
         {
             Directory.CreateDirectory(Path.Combine(_project, "design"));
@@ -514,6 +557,10 @@ namespace AnticrunchTests
             File.WriteAllText(Path.Combine(_project, "art-source", "player.png"), "x");
             File.WriteAllText(Path.Combine(_project, "art-source", "boat.png"), "x");
             File.WriteAllText(Path.Combine(_project, "Assets", "_Project", "Art", "Player.png"), "x");
+            // A placeholder of the boat, as a PH_ file and in the prototype folder: neither is the boat.
+            Directory.CreateDirectory(Path.Combine(_project, "Assets", "_Project", "Prototype"));
+            File.WriteAllText(Path.Combine(_project, "Assets", "_Project", "Art", "PH_Boat.png"), "x");
+            File.WriteAllText(Path.Combine(_project, "Assets", "_Project", "Prototype", "Boat.png"), "x");
             File.WriteAllText(Path.Combine(_project, ".anticrunch", "assets.json"),
                 "{\"version\":1,\"assets\":[" +
                 "{\"id\":\"player\",\"path\":\"art-source/player.png\",\"kind\":\"image\",\"source\":\"generated\"}," +

@@ -104,8 +104,9 @@ come back, so that the whole file goes title, play, pause, settings, back, play,
 - `call`: a static method with no parameters, by its full name: the way to lose or win on cue.
 - `waitFor`: until that state is counted, at most `within` seconds (30); `wait`: seconds of game time.
 
-A step that cannot be done (a button that is not shown, an action with no keyboard key) stops the
-check, and the run says which. The settings screen is opened in every run, and a slider moved.
+A step that cannot be done (a button that is not shown, an action with no keyboard key), a name
+that is none of those above (`"presss"`), or a step that does nothing stops the check, and the run
+says which. The settings screen is opened in every run, and a slider moved.
 
 ## What the checks find
 

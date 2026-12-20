@@ -5,8 +5,8 @@
 // A camera over a ground of a few sprites wider than it sees, the player, and
 // the UI document with StGame. -fixtureArt placeholder makes the player the
 // placeholder PH_Player, its picture under Assets/_Project/Prototype/, and
-// adds one of Unity's own cubes with a flat colour: what the placeholder
-// audit must find. finished (the default) has neither.
+// adds one of Unity's own cubes with a flat colour and an enemy drawn with
+// Unity's own Square sprite: what the placeholder audit must find. finished (the default) has neither.
 using System;
 using System.IO;
 using System.Linq;
@@ -66,6 +66,11 @@ namespace StFixture
                 crate.name = "Crate";
                 crate.transform.position = new Vector3(3f, -2.5f, 0f);
                 UnityEngine.Object.DestroyImmediate(crate.GetComponent<Collider>());
+                // GameObject > 2D Object > Sprites > Square: a sprite of Unity's 2D package, tinted.
+                var square = AssetDatabase.LoadAssetAtPath<Sprite>("Packages/com.unity.2d.sprite/Editor/ObjectMenuCreation/DefaultAssets/Textures/v2/Square.png");
+                if (square == null) throw new InvalidOperationException("Unity's Square sprite is not in com.unity.2d.sprite");
+                Place("Enemy", square, new Vector3(5f, -2.5f, 0f), 1f, 1);
+                GameObject.Find("Enemy").GetComponent<SpriteRenderer>().color = new Color(0.9f, 0.2f, 0.2f);
             }
             var ui = new GameObject("UI");
             var document = ui.AddComponent<UIDocument>();

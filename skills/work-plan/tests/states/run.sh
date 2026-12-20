@@ -105,6 +105,8 @@ for variant in "${variants[@]}"; do
       printf 'not a picture\n' > art-source/generated/player/player.png
       cp "$here/assets.json" .anticrunch/assets.json
       for art in placeholder finished; do
+        # The placeholder game has no picture of the player but its PH_ one: what an earlier finished build left goes.
+        [ "$art" = placeholder ] && rm -f Assets/_Project/Art/Player.png Assets/_Project/Art/Player.png.meta
         build "$art"; built="$art"
         ( unity test . --mode EditMode --filter Anticrunch.Checks.Placeholders --output Logs/anticrunch-audit.xml -- -anticrunchAudit || exit 10 ) >"$root/audit-$art.log" 2>&1
         code=$?
@@ -113,7 +115,8 @@ for variant in "${variants[@]}"; do
         python - .anticrunch/work/audit/placeholders.json "$art" <<'EOF' || bad "audit-$art: what it saw of the assets is not as expected"
 import json, sys
 seen = {a["id"]: a for a in json.load(open(sys.argv[1], encoding="utf-8")).get("assets", [])}
-want = {"player": {"id": "player", "importStatus": "imported", "placeholder": sys.argv[2] == "placeholder"},
+want = {"player": {"id": "player", "importStatus": "not-imported", "placeholder": True} if sys.argv[2] == "placeholder"
+        else {"id": "player", "importStatus": "imported", "placeholder": False},
         "theme": {"id": "theme", "importStatus": "missing"}}
 if seen != want:
     print("run.sh: assets seen %s, wanted %s" % (seen, want)); sys.exit(1)

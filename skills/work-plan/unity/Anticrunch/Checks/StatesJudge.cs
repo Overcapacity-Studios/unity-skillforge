@@ -461,7 +461,7 @@ namespace Anticrunch.Checks
             var pause = seen.FirstOrDefault(e => e.state == "pause");
             if (pause != null && play != null && play.mappings.Count > 0)
             {
-                var mapped = new HashSet<string>(play.mappings.Where(m => !m.gamepad).Select(m => m.key));
+                var mapped = new HashSet<string>(play.mappings.Select(m => m.key));
                 if (string.IsNullOrEmpty(pause.key))
                 {
                     report.Add("input-pause-key", "the pause screen", "the pause screen opened with no key pressed before it",

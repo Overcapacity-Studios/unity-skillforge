@@ -14,7 +14,8 @@
 // - a renderer drawn with one of Unity's own shapes or sprites with no
 //   picture of the project's on it: a primitive mesh (Cube, Sphere...) whose
 //   material has no texture, Unity's default material, or one of Unity's
-//   built-in sprites.
+//   own sprites (built in, or in a com.unity package: the Square, Circle and
+//   Capsule of GameObject > 2D Object > Sprites).
 //
 // A line of design/allowed-placeholders.txt (an id, then " — " and the
 // reason) lets one finding stand: it moves to `allowed`. What a script loads
@@ -23,7 +24,8 @@
 // It also looks for each asset of .anticrunch/assets.json, the list
 // Anticrunch keeps of what was planned, made and taken from a pack: whether
 // its file is there, whether the game has it under Assets/ (the file itself,
-// or one of the same name, as the sprite fit writes), and whether a stand-in
+// or one of the same name, as the sprite fit writes; a PH_ file or one under
+// Assets/_Project/Prototype/ is a placeholder, never the asset), and whether a stand-in
 // of its name is still in the game. What it saw goes into the report's
 // `assets`; Anticrunch writes it into the list, and this check never does.
 //
@@ -212,6 +214,9 @@ namespace Anticrunch.Checks
             return Regex.Replace(text, @"\s*\d+$", "");
         }
 
+        private static string Relative(string project, string path) =>
+            path.Substring(project.Length).TrimStart('/', '\\').Replace('\\', '/');
+
         public static bool IsPlaceholderAsset(string path) =>
             path.StartsWith(Prototype, StringComparison.OrdinalIgnoreCase) ||
             (path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase) && Path.GetFileName(path).StartsWith("PH_", StringComparison.OrdinalIgnoreCase));
@@ -230,13 +235,22 @@ namespace Anticrunch.Checks
             return path.StartsWith("Library/unity default resources") || path.StartsWith("Resources/unity_builtin_extra");
         }
 
+        /// <summary>
+        /// A sprite of Unity's own: built into the Editor, or shipped in one of Unity's packages, as the
+        /// Square, Circle and Capsule of GameObject &gt; 2D Object &gt; Sprites (com.unity.2d.sprite). Only
+        /// sprites: a material of a Unity package (URP's Sprite-Lit-Default) draws the game's pictures.
+        /// </summary>
+        public static bool UnitySprite(string path) =>
+            path.StartsWith("Library/unity default resources") || path.StartsWith("Resources/unity_builtin_extra") ||
+            path.StartsWith("Packages/com.unity.", StringComparison.OrdinalIgnoreCase);
+
         /// <summary>Why a renderer of the object is one of Unity's own stand-ins, or null.</summary>
         public static string EngineStandIn(GameObject go)
         {
             var sprite = go.GetComponent<SpriteRenderer>();
-            if (sprite != null && sprite.enabled && BuiltIn(sprite.sprite))
+            if (sprite != null && sprite.enabled && sprite.sprite != null && UnitySprite(AssetDatabase.GetAssetPath(sprite.sprite)))
             {
-                return $"it is drawn with Unity's built-in sprite {sprite.sprite.name}, no picture of the game's";
+                return $"it is drawn with Unity's own sprite {sprite.sprite.name}, no picture of the game's";
             }
             var renderer = go.GetComponent<MeshRenderer>();
             // Not `?.`: a missing component is a Unity object that only == null knows to be none.
@@ -276,7 +290,8 @@ namespace Anticrunch.Checks
         }
 
         /// <summary>
-        /// What the audit saw of each asset of the list. `imported`: the game has it under Assets/.
+        /// What the audit saw of each asset of the list. `imported`: the game has it under Assets/, as a
+        /// file that is no placeholder (a PH_ file or one under Assets/_Project/Prototype/ never counts).
         /// `not-imported`: the file is there and the game has nothing of it. `missing`: it was made,
         /// and its file is gone. `placeholder` while a stand-in of its name is found, and false once
         /// it is in the game without one.
@@ -299,7 +314,8 @@ namespace Anticrunch.Checks
             var inGame = new HashSet<string>(
                 Directory.Exists(Path.Combine(project, "Assets"))
                     ? Directory.GetFiles(Path.Combine(project, "Assets"), "*", SearchOption.AllDirectories)
-                        .Where(f => !f.EndsWith(".meta")).Select(f => Spoken(Path.GetFileNameWithoutExtension(f)))
+                        .Where(f => !f.EndsWith(".meta") && !IsPlaceholderAsset(Relative(project, f)))
+                        .Select(f => Spoken(Path.GetFileNameWithoutExtension(f)))
                     : Enumerable.Empty<string>());
             foreach (var asset in manifest?.assets ?? new ManifestAsset[0])
             {
@@ -313,7 +329,7 @@ namespace Anticrunch.Checks
                 {
                     if (asset.source != "planned") one.importStatus = "missing";
                 }
-                else if (asset.path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase) || names.Any(inGame.Contains))
+                else if ((asset.path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase) && !IsPlaceholderAsset(asset.path)) || names.Any(inGame.Contains))
                 {
                     one.importStatus = "imported";
                 }
