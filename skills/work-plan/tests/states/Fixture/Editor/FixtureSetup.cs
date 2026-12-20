@@ -79,8 +79,21 @@ namespace StFixture
             serialized.FindProperty("m_PanelSettings").objectReferenceValue = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/Fixture/UI/Panel.asset");
             serialized.ApplyModifiedPropertiesWithoutUndo();
             document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/Fixture/UI/Screens.uxml");
-            ui.AddComponent<StGame>();
+            // The component names StGame.cs by its id. Unity at times wrote the script into the scene as an
+            // object of the scene's own ({fileID: <local>}, no guid) when the batch Editor had not yet made
+            // the script file an asset of its own; such a scene played as it should, but named no file.
+            // So the file is imported first, and the component pointed at its script asset by hand.
+            const string ScriptPath = "Assets/Fixture/StGame.cs";
+            AssetDatabase.ImportAsset(ScriptPath, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+            var script = AssetDatabase.LoadAssetAtPath<MonoScript>(ScriptPath);
+            if (script == null || script.GetClass() != typeof(StGame)) throw new InvalidOperationException(ScriptPath + " is not the asset of the class StGame");
+            var game = ui.AddComponent<StGame>();
+            var named = new SerializedObject(game);
+            named.FindProperty("m_Script").objectReferenceValue = script;
+            named.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.SaveScene(scene, Scene);
+            var id = AssetDatabase.AssetPathToGUID(ScriptPath);
+            if (!File.ReadAllText(Scene).Contains("guid: " + id)) throw new InvalidOperationException($"{Scene} does not name {ScriptPath} by its id {id}");
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
             AssetDatabase.SaveAssets();
             Debug.Log($"FIXTURE built {Scene} ({art})");

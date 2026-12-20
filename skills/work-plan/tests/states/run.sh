@@ -110,6 +110,7 @@ for variant in "${variants[@]}"; do
       echo "$variant" > fixture/variant.txt
       [ "$variant" = no-pause ] && cp "$here/playthrough-no-pause.json" Assets/_Project/States/playthrough.json
       [ "$variant" = imgui ] && cp "$here/Fixture/ImguiHud.cs.in" Assets/Fixture/ImguiHud.cs
+      rm -f .anticrunch/work/final/states.json
       ( states ) >"$root/states-$variant.log" 2>&1
       code=$?
       compare "$variant" "$code" .anticrunch/work/final/states.json
@@ -126,6 +127,7 @@ for variant in "${variants[@]}"; do
         # The placeholder game has no picture of the player but its PH_ one: what an earlier finished build left goes.
         [ "$art" = placeholder ] && rm -f Assets/_Project/Art/Player.png Assets/_Project/Art/Player.png.meta
         build "$art"; built="$art"
+        rm -f .anticrunch/work/audit/placeholders.json
         ( unity test . --mode EditMode --filter Anticrunch.Checks.Placeholders --output Logs/anticrunch-audit.xml -- -anticrunchAudit || exit 10 ) >"$root/audit-$art.log" 2>&1
         code=$?
         compare "audit-$art" "$code" .anticrunch/work/audit/placeholders.json
