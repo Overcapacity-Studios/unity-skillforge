@@ -17,8 +17,10 @@ generated pictures; **how a session follows this section in a run has not been s
    `transparent: true`, the whole subject in the picture with clear space around it, seen from
    the game's camera. `path` is under `art-source/generated/<subject>/`, outside `Assets/`. A
    subject with a line in `art/concept/INDEX.md` takes `subject: <name>`. A walk or a run is
-   **one** `size: wide` picture of four poses side by side with clear gaps, never four calls:
-   frames made apart do not agree. Four frames read as a short stride; say so in your reply.
+   **one** picture, never one call per frame: frames made apart do not agree. Ask for the
+   eight-frame walk of `PACK/references/character-motion.md` (`size: wide`, `quality: high`,
+   `transparent: true`, `subject`), four across and two down; four frames read as a two-pose
+   shuffle.
 3. **Spend with care.** The run has a budget in calls and dollars, and every answer says how
    much is used. Make a picture again only when it fails a rule you can name (a part missing,
    two frames that touch, an opaque background, the wrong subject), never to see whether it
@@ -31,15 +33,27 @@ generated pictures; **how a session follows this section in a run has not been s
    unity test . --mode EditMode --filter Anticrunch.Checks.SpriteFit --output Logs/anticrunch-fit.xml -- -anticrunchFit art-source/generated/player/player.png -anticrunchTo Assets/_Project/Art/Sprites/Player/Player.png -anticrunchHeight 45 -anticrunchPpu 32
    ```
 
-   Add `-anticrunchGrid 4x1` for a sheet of four frames: it writes `Player_0.png` to
-   `Player_3.png`, all one size with the feet on one line. A background or a panel is fitted
+   A sheet of frames (a walk, a run) is cut by the sprite clip instead, which also makes the
+   looping clip and its Animator Controller and fails on a frame that is missing or crosses its
+   cell:
+
+   ```bash
+   unity test . --mode EditMode --filter Anticrunch.Checks.SpriteClip --output Logs/anticrunch-clip.xml -- -anticrunchClip art-source/generated/player/walk.png -anticrunchTo Assets/_Project/Art/Sprites/Player/Walk.png -anticrunchGrid 4x2 -anticrunchHeight 45 -anticrunchPpu 32 -anticrunchFps 12 -anticrunchShots .anticrunch/work/<item id>/clip
+   ```
+
+   It writes `Walk_0.png` to `Walk_7.png`, `Walk.anim` and `Walk.controller`, and prints how
+   much the frames' heights and baselines differ as drawn: a few pixels is a walk's down and up
+   poses; tens of pixels is a frame drawn at another size, a sheet to make again.
+   `-anticrunchShots` draws each frame as the clip shows it into that folder (`strip.png` is all
+   of them side by side): look at it before the item ends. An exit 8 names the frame and the
+   edge: make the sheet again (rule 3), never cut it by hand. A background or a panel is fitted
    whole: `-anticrunchSize 640x360` in place of the height. Add `-anticrunchFilter point` when
    the bible's filter mode is Point. The fit sets the import settings of `2d-sprite-import`;
    set none yourself, and never scale the object to correct a size: fit again at another height.
 5. **Put it into the game in the same item.** Replace the placeholder the item names, where it
    is (the prefab or the scene, through the Editor's tools or an Editor script, never by
-   editing a `.meta`): the `SpriteRenderer`'s sprite, the frames as an animation
-   (`2d-sprite-animation`) when there are several. The pivot is at the feet, so the object
+   editing a `.meta`): the `SpriteRenderer`'s sprite, or for a sheet the `Animator`'s controller
+   from the sprite clip, driven by parameters as `2d-sprite-animation` says. The pivot is at the feet, so the object
    stays where it was. Colliders, sizes and speeds are as they were. Remove the `PH_` asset
    only when nothing else uses it.
 6. **Check it**, and read what it prints (the size of each sprite in units):

@@ -76,7 +76,9 @@ artist) rather than inventing a provider.
    `2d-sprite-import` for PPU, pivot, filter, compression and atlas membership. **Do not set import
    settings here** — that skill owns them.
 10. For a sheet, slice with `/unity:sprite-editor` or `PACK/scripts/slice-spritesheet.py` for a
-    uniform grid, then animate with `2d-sprite-animation`.
+    uniform grid, then animate with `2d-sprite-animation`. A sheet made with Anticrunch's
+    `generate_image` is cut by its sprite clip (`SpriteClip`, in `2d-sprite-animation`), which
+    makes the clip too.
 11. Add a row to the art bible's **Licensing and provenance** table: asset set, provider, licence,
     commercial use confirmed, date. Then update `design/STATE.md` via `design-update-state`.
 
@@ -103,6 +105,7 @@ or by Anticrunch's sprite fit (`Assets/Anticrunch/Editor/SpriteArt.cs`), which a
 ```bash
 unity test . --mode EditMode --filter Anticrunch.Checks.SpriteFit --output Logs/anticrunch-fit.xml -- -anticrunchFit <picture> -anticrunchTo Assets/_Project/Art/Sprites/<Subject>/<Name>.png -anticrunchHeight <px> -anticrunchPpu <n>
 unity test . --mode EditMode --filter Anticrunch.Checks.SpriteCheck --output Logs/anticrunch-sprite.xml -- -anticrunchSprite Assets/_Project/Art/Sprites/<Subject> -anticrunchPpu <n>
+unity test . --mode EditMode --filter Anticrunch.Checks.SpriteClip --output Logs/anticrunch-clip.xml -- -anticrunchClip <sheet> -anticrunchTo Assets/_Project/Art/Animations/<Subject>/<Subject>_Walk.png -anticrunchGrid 4x2 -anticrunchHeight <px> -anticrunchPpu <n>
 ```
 See `PACK/references/unity-cli.md`.
 

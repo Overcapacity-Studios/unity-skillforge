@@ -24,6 +24,12 @@ nothing to license — but they are listed in the prototype's `design/prototype-
 findable when real art replaces them. Anything generated, bought or downloaded is production art:
 gated on the lock, and it gets a provenance row.
 
+## Characters that move, and free packs
+
+Which way a character gets its motion (a generated sprite sheet, a free CC0 pack, a rigged
+model), the proven walk-sheet prompt, and packs through Anticrunch's `get_asset_pack`:
+`PACK/references/character-motion.md`.
+
 ## 2D pipeline
 
 ```
