@@ -49,9 +49,22 @@ echo full > fixture/variant.txt
 # Every script compiled anew by the first Editor: a copied project's compiled scripts may be another's.
 rm -rf Library/ScriptAssemblies
 
+# The scene's script imported in an Editor of its own, then the scene built in the next (FixtureSetup.cs
+# says why). A build that stops (StGame no class of its file yet) is imported and built once more.
+import_scripts() {
+  unity run . --no-tail --log-file "Logs/fixture-import.log" -- -executeMethod StFixture.FixtureSetup.Import >/dev/null 2>&1 \
+    || bad "the fixture's script was not imported: see $project/Logs/fixture-import.log"
+}
+imported=""
 build() {
-  unity run . --no-tail --log-file "Logs/fixture-$1.log" -- -executeMethod StFixture.FixtureSetup.Build -fixtureArt "$1" >/dev/null 2>&1 \
-    || bad "the fixture's scene ($1) was not built: see $project/Logs/fixture-$1.log"
+  [ -n "$imported" ] || { import_scripts; imported=yes; }
+  if ! unity run . --no-tail --log-file "Logs/fixture-$1.log" -- -executeMethod StFixture.FixtureSetup.Build -fixtureArt "$1" >/dev/null 2>&1; then
+    cp "Logs/fixture-$1.log" "Logs/fixture-$1-first.log" 2>/dev/null
+    say "the fixture's scene ($1) was not built the first time (Logs/fixture-$1-first.log): imported and built once more"
+    import_scripts
+    unity run . --no-tail --log-file "Logs/fixture-$1.log" -- -executeMethod StFixture.FixtureSetup.Build -fixtureArt "$1" >/dev/null 2>&1 \
+      || bad "the fixture's scene ($1) was not built: see $project/Logs/fixture-$1.log"
+  fi
   # The scene's game script is StGame.cs, by its id: else every states run would see only play.
   local id
   id=$(sed -n 's/^guid: //p' Assets/Fixture/StGame.cs.meta 2>/dev/null)

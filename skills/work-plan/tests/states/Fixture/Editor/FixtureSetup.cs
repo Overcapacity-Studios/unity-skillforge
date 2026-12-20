@@ -1,6 +1,14 @@
 // Builds the states fixture's one scene, run by run.sh:
 //
+//   unity run . --no-tail --log-file Logs/fixture-import.log -- -executeMethod StFixture.FixtureSetup.Import
 //   unity run . --no-tail --log-file Logs/fixture.log -- -executeMethod StFixture.FixtureSetup.Build -fixtureArt finished
+//
+// Import, in an Editor of its own before the first build, makes StGame.cs a
+// script asset that the next Editor compiles as it starts. Imported inside the
+// building Editor, the script asks for a compile that only an Editor after it
+// does, and StGame is no class of the file until then (seen on fresh copies of
+// the project); not imported at all, the scene could hold the script as an
+// object of its own instead of naming the file.
 //
 // A camera over a ground of a few sprites wider than it sees, the player, and
 // the UI document with StGame. -fixtureArt placeholder makes the player the
@@ -20,6 +28,15 @@ namespace StFixture
     public static class FixtureSetup
     {
         private const string Scene = "Assets/Fixture/Main.unity";
+        private const string ScriptPath = "Assets/Fixture/StGame.cs";
+
+        /// <summary>Imports the project, and StGame.cs again, and nothing else: run before Build, in an Editor of its own.</summary>
+        public static void Import()
+        {
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            AssetDatabase.ImportAsset(ScriptPath, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+            Debug.Log("FIXTURE imported " + ScriptPath + " (" + AssetDatabase.AssetPathToGUID(ScriptPath) + ")");
+        }
 
         public static void Build()
         {
@@ -79,12 +96,9 @@ namespace StFixture
             serialized.FindProperty("m_PanelSettings").objectReferenceValue = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/Fixture/UI/Panel.asset");
             serialized.ApplyModifiedPropertiesWithoutUndo();
             document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/Fixture/UI/Screens.uxml");
-            // The component names StGame.cs by its id. Unity at times wrote the script into the scene as an
-            // object of the scene's own ({fileID: <local>}, no guid) when the batch Editor had not yet made
-            // the script file an asset of its own; such a scene played as it should, but named no file.
-            // So the file is imported first, and the component pointed at its script asset by hand.
-            const string ScriptPath = "Assets/Fixture/StGame.cs";
-            AssetDatabase.ImportAsset(ScriptPath, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+            // The component names StGame.cs by its id, pointed at its script asset by hand (Import has made
+            // it one); a script that is no class of its file yet stops the build, and run.sh imports and
+            // builds once more.
             var script = AssetDatabase.LoadAssetAtPath<MonoScript>(ScriptPath);
             if (script == null || script.GetClass() != typeof(StGame)) throw new InvalidOperationException(ScriptPath + " is not the asset of the class StGame");
             var game = ui.AddComponent<StGame>();
